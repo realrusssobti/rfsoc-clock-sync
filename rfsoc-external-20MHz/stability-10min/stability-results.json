@@ -1,0 +1,18 @@
+{
+  "observation_span_s": 600.0010315100003,
+  "phase_captures": 121,
+  "lock_polls": 601,
+  "max_lock_poll_gap_s": 1.0018258919999425,
+  "max_phase_gap_s": 5.002169649500047,
+  "pll1_unlocked_polls": 0,
+  "pll2_unlocked_polls": 0,
+  "pll1_sticky_loss_seen": false,
+  "pll2_sticky_loss_seen": false,
+  "raw_mean_phase_deg": -23.904843822254488,
+  "phase_peak_to_peak_deg": 0.22842981636254933,
+  "phase_std_deg": 0.03594605231454846,
+  "end_minus_start_deg": 0.18858230783348162,
+  "linear_drift_deg_per_min": 0.0021855322533059158,
+  "relative_timing_peak_to_peak_ps": 2.5381090706949925,
+  "software_corrected_mean_phase_deg": -1.4049028354980666
+}

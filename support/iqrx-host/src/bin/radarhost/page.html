@@ -1,0 +1,655 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>radarhost</title>
+<style>
+:root {
+  color-scheme: light;
+  --surface-0: #f4f3f0;
+  --surface-1: #fcfcfb;
+  --border: #dddcd7;
+  --grid: #e8e7e3;
+  --axis: #8c8b86;
+  --text-primary: #0b0b0b;
+  --text-secondary: #52514e;
+  --text-muted: #7a7974;
+  --series-1: #2a78d6;
+  --series-2: #eb6834;
+  --good: #0ca30c;
+  --serious: #ec835a;
+  --critical: #d03b3b;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --surface-0: #121211;
+    --surface-1: #1a1a19;
+    --border: #33332f;
+    --grid: #2a2a27;
+    --axis: #77766f;
+    --text-primary: #ffffff;
+    --text-secondary: #c3c2b7;
+    --text-muted: #918f86;
+    --series-1: #3987e5;
+    --series-2: #d95926;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --surface-0: #121211;
+  --surface-1: #1a1a19;
+  --border: #33332f;
+  --grid: #2a2a27;
+  --axis: #77766f;
+  --text-primary: #ffffff;
+  --text-secondary: #c3c2b7;
+  --text-muted: #918f86;
+  --series-1: #3987e5;
+  --series-2: #d95926;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; padding: 16px; background: var(--surface-0); color: var(--text-primary);
+  font: 14px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+header { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+header h1 { font-size: 18px; margin: 0; font-weight: 600; }
+header .host { color: var(--text-secondary); }
+.conn { margin-left: auto; color: var(--text-secondary); font-size: 13px; }
+.conn .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; vertical-align: 1px; }
+section.board {
+  background: var(--surface-1); border: 1px solid var(--border); border-radius: 8px;
+  padding: 16px; margin-bottom: 16px;
+}
+.board h2 { font-size: 16px; margin: 0; font-weight: 600; display: inline; }
+.board .role { color: var(--text-muted); font-size: 12px; text-transform: uppercase; letter-spacing: .05em; margin-left: 8px; }
+.board .settings { color: var(--text-secondary); margin: 4px 0 0; }
+.stream { display: flex; gap: 20px; flex-wrap: wrap; margin: 12px 0 4px; font-variant-numeric: tabular-nums; }
+.stream div { color: var(--text-secondary); font-size: 13px; }
+.stream b { color: var(--text-primary); font-weight: 600; font-size: 15px; display: block; }
+.flag { font-size: 13px; color: var(--text-primary); margin-top: 6px; }
+.flag .icon { font-weight: 700; margin-right: 4px; }
+.panels { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 16px; margin-top: 12px; }
+@media (max-width: 900px) { .panels { grid-template-columns: minmax(0, 1fr); } }
+.panel h3 { font-size: 13px; font-weight: 600; margin: 0 0 2px; }
+.panel .sub { font-size: 12px; color: var(--text-muted); margin: 0 0 8px; }
+.controls { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; font-size: 12px; color: var(--text-secondary); margin-bottom: 6px; }
+.controls label { display: inline-flex; gap: 6px; align-items: center; }
+.controls select, .controls input { font: inherit; color: var(--text-primary); }
+.chart { position: relative; }
+.chart canvas { display: block; width: 100%; }
+.tip {
+  position: absolute; pointer-events: none; background: var(--surface-1); border: 1px solid var(--border);
+  border-radius: 6px; padding: 6px 8px; font-size: 12px; white-space: nowrap; box-shadow: 0 2px 8px rgba(0,0,0,.15);
+  font-variant-numeric: tabular-nums; z-index: 2;
+}
+.tip .k { color: var(--text-secondary); }
+.legend { display: flex; gap: 14px; font-size: 12px; color: var(--text-secondary); margin-bottom: 4px; flex-wrap: wrap; }
+.legend span::before { content: ""; display: inline-block; width: 14px; height: 2px; border-radius: 1px; background: var(--c); vertical-align: 3px; margin-right: 6px; }
+.note { font-size: 12px; color: var(--text-muted); }
+details { margin-top: 8px; font-size: 12px; }
+details summary { cursor: pointer; color: var(--text-secondary); }
+.tablewrap { overflow-x: auto; max-height: 260px; overflow-y: auto; }
+table { border-collapse: collapse; font-variant-numeric: tabular-nums; margin-top: 6px; }
+th, td { text-align: right; padding: 2px 10px; border-bottom: 1px solid var(--grid); }
+th { color: var(--text-secondary); font-weight: 600; position: sticky; top: 0; background: var(--surface-1); }
+tr.best td { font-weight: 700; }
+.empty { color: var(--text-muted); font-size: 13px; padding: 24px 0; }
+section.term {
+  background: var(--surface-1); border: 1px solid var(--border); border-radius: 8px;
+  padding: 16px; margin-bottom: 16px;
+}
+.term h2 { font-size: 16px; margin: 0 0 2px; font-weight: 600; }
+.term pre {
+  margin: 8px 0 0; height: 260px; overflow: auto; padding: 8px 10px; border-radius: 6px;
+  background: var(--surface-0); border: 1px solid var(--border);
+  font: 12px/1.45 ui-monospace, "SF Mono", Menlo, Consolas, monospace; white-space: pre-wrap; word-break: break-word;
+}
+.term form { display: flex; gap: 8px; margin-top: 8px; align-items: center; }
+.term .prompt { font: 13px ui-monospace, Menlo, Consolas, monospace; color: var(--text-secondary); }
+.term input {
+  flex: 1; min-width: 0; font: 13px ui-monospace, Menlo, Consolas, monospace; padding: 6px 8px;
+  border: 1px solid var(--border); border-radius: 6px; background: var(--surface-0); color: var(--text-primary);
+}
+.term button { font: inherit; padding: 6px 14px; border-radius: 6px; border: 1px solid var(--border); background: var(--surface-0); color: var(--text-primary); cursor: pointer; }
+</style>
+</head>
+<body>
+<header>
+  <h1>radarhost</h1><span class="host" id="host"></span>
+  <span class="conn" id="conn"><span class="dot"></span>connecting…</span>
+</header>
+<main id="boards"><p class="empty">Waiting for radarhost…</p></main>
+<section class="term">
+  <h2>Console</h2>
+  <p class="note">The same commands as at the keyboard (<code>help</code>), run in turn with the keyboard's; everyone's output shows here.
+    Board names work as there: <code>rx1 gain 30</code>. ↑/↓ recall earlier commands.</p>
+  <pre id="out"></pre>
+  <form id="cmdform" autocomplete="off">
+    <span class="prompt">&gt;</span>
+    <input id="cmd" spellcheck="false" placeholder="command, e.g. status" aria-label="console command">
+    <button type="submit">Run</button>
+  </form>
+</section>
+
+<script>
+"use strict";
+const boards = new Map();        // name -> view
+let lastState = null;
+
+// ---------- colours and drawing helpers ----------
+
+function css(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+
+// MATLAB's parula: the 48 anchors of ~/plotting_utils/acm_fig.py, interpolated
+// to 256 levels as matplotlib does there. The same in both themes.
+const PARULA = [
+  [0.2422, 0.1504, 0.6603], [0.2444, 0.1793, 0.7107], [0.2464, 0.2089, 0.7615],
+  [0.2482, 0.2391, 0.8108], [0.2492, 0.2701, 0.8565], [0.2486, 0.3017, 0.8944],
+  [0.2440, 0.3341, 0.9214], [0.2336, 0.3678, 0.9398], [0.2158, 0.4019, 0.9511],
+  [0.1896, 0.4361, 0.9563], [0.1553, 0.4702, 0.9565], [0.1140, 0.5041, 0.9519],
+  [0.0706, 0.5376, 0.9428], [0.0330, 0.5704, 0.9295], [0.0087, 0.6022, 0.9122],
+  [0.0026, 0.6329, 0.8914], [0.0124, 0.6623, 0.8677], [0.0345, 0.6903, 0.8422],
+  [0.0664, 0.7168, 0.8159], [0.1054, 0.7417, 0.7896], [0.1492, 0.7650, 0.7636],
+  [0.1956, 0.7869, 0.7379], [0.2430, 0.8073, 0.7126], [0.2905, 0.8263, 0.6877],
+  [0.3373, 0.8441, 0.6632], [0.3831, 0.8608, 0.6391], [0.4279, 0.8765, 0.6152],
+  [0.4719, 0.8913, 0.5913], [0.5152, 0.9054, 0.5674], [0.5581, 0.9186, 0.5433],
+  [0.6009, 0.9310, 0.5188], [0.6438, 0.9427, 0.4938], [0.6871, 0.9535, 0.4680],
+  [0.7310, 0.9633, 0.4411], [0.7758, 0.9719, 0.4128], [0.8217, 0.9791, 0.3826],
+  [0.8687, 0.9847, 0.3499], [0.9168, 0.9882, 0.3140], [0.9649, 0.9892, 0.2743],
+  [0.9934, 0.9904, 0.2267], [0.9961, 0.9846, 0.1697], [0.9863, 0.9774, 0.1176],
+  [0.9715, 0.9723, 0.0759], [0.9547, 0.9702, 0.0472], [0.9378, 0.9713, 0.0279],
+  [0.9219, 0.9749, 0.0150], [0.9077, 0.9800, 0.0072], [0.8961, 0.9856, 0.0036],
+];
+
+let lut = null;
+function buildLut() {
+  lut = new Uint8ClampedArray(256 * 3);
+  for (let i = 0; i < 256; i++) {
+    const t = i / 255 * (PARULA.length - 1), k = Math.min(Math.floor(t), PARULA.length - 2), f = t - k;
+    for (let c = 0; c < 3; c++) lut[i * 3 + c] = 255 * (PARULA[k][c] + (PARULA[k + 1][c] - PARULA[k][c]) * f);
+  }
+}
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { buildLut(); redrawAll(); });
+
+/** A canvas sized to its box at the device's pixel ratio; returns a 2D context in CSS pixels. */
+function fit(canvas, height) {
+  const dpr = window.devicePixelRatio || 1, w = canvas.clientWidth;
+  canvas.style.height = height + "px";
+  if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(height * dpr)) {
+    canvas.width = Math.round(w * dpr); canvas.height = Math.round(height * dpr);
+  }
+  const ctx = canvas.getContext("2d");
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, height);
+  return { ctx, w, h: height };
+}
+
+/** About `n` round tick values covering [lo, hi]. */
+function ticks(lo, hi, n) {
+  const span = hi - lo; if (!(span > 0)) return [lo];
+  const raw = span / n, mag = Math.pow(10, Math.floor(Math.log10(raw)));
+  const step = [1, 2, 5, 10].map(m => m * mag).find(s => span / s <= n) || 10 * mag;
+  const out = [];
+  for (let v = Math.ceil(lo / step) * step; v <= hi + step * 1e-9; v += step) out.push(+v.toFixed(10));
+  return out;
+}
+
+function fmt(v, digits) { return v == null || !isFinite(v) ? "–" : v.toFixed(digits); }
+
+/** Axes with a recessive grid: x and y scales map data to pixels inside `r`.
+ *  Without `grid` (over a heatmap), short ticks outside the plot instead. */
+function axes(ctx, r, xs, ys, xt, yt, xlabel, ylabel, xfmt, yfmt, grid = true) {
+  ctx.save();
+  ctx.font = "11px system-ui, sans-serif";
+  ctx.strokeStyle = css(grid ? "--grid" : "--axis"); ctx.lineWidth = 1; ctx.fillStyle = css("--text-muted");
+  ctx.textAlign = "right"; ctx.textBaseline = "middle";
+  for (const v of yt) {
+    const y = Math.round(ys(v)) + 0.5;
+    ctx.beginPath(); ctx.moveTo(grid ? r.x : r.x - 4, y); ctx.lineTo(grid ? r.x + r.w : r.x, y); ctx.stroke();
+    ctx.fillText(yfmt(v), r.x - 6, y);
+  }
+  ctx.textAlign = "center"; ctx.textBaseline = "top";
+  for (const v of xt) {
+    const x = Math.round(xs(v)) + 0.5;
+    ctx.beginPath(); ctx.moveTo(x, grid ? r.y : r.y + r.h); ctx.lineTo(x, r.y + r.h + (grid ? 0 : 4)); ctx.stroke();
+    ctx.fillText(xfmt(v), x, r.y + r.h + 5);
+  }
+  ctx.strokeStyle = css("--axis");
+  ctx.beginPath(); ctx.moveTo(r.x, r.y + r.h + 0.5); ctx.lineTo(r.x + r.w, r.y + r.h + 0.5); ctx.stroke();
+  ctx.fillStyle = css("--text-secondary");
+  ctx.fillText(xlabel, r.x + r.w / 2, r.y + r.h + 20);
+  ctx.save(); ctx.translate(12, r.y + r.h / 2); ctx.rotate(-Math.PI / 2);
+  ctx.textBaseline = "middle"; ctx.fillText(ylabel, 0, 0); ctx.restore();
+  ctx.restore();
+}
+
+function tip(el, html, x, y, box) {
+  el.innerHTML = html; el.hidden = false;
+  const w = el.offsetWidth, h = el.offsetHeight;
+  el.style.left = Math.min(Math.max(x + 12, 0), box.w - w) + "px";
+  el.style.top = Math.max(y - h - 10, 0) + "px";
+}
+
+// ---------- one receiver ----------
+
+function receiverView(name) {
+  const sec = document.createElement("section");
+  sec.className = "board";
+  sec.innerHTML = `
+    <h2></h2><span class="role">receiver</span>
+    <p class="settings"></p>
+    <div class="stream"></div>
+    <div class="flags"></div>
+    <div class="panels">
+      <div class="panel">
+        <h3>Range-Doppler</h3>
+        <p class="sub rdsub"></p>
+        <div class="controls">
+          <label>Shown below peak <input type="range" class="span" min="20" max="120" step="5" value="60"><span class="spanv">60 dB</span></label>
+          <label>Doppler <select class="dop">
+            <option value="0">all</option><option value="500">±500 Hz</option>
+            <option value="200">±200 Hz</option><option value="50">±50 Hz</option></select></label>
+          <label>centred on <select class="centre"><option value="zero">0 Hz</option><option value="peak">strongest</option></select></label>
+          <label>Range up to <select class="maxd"><option value="0">all</option>
+            <option value="30000">30 km</option><option value="15000">15 km</option><option value="5000">5 km</option></select></label>
+        </div>
+        <div class="chart rd"><canvas></canvas><div class="tip" hidden></div></div>
+      </div>
+      <div class="panel">
+        <h3>Spectrum</h3>
+        <p class="sub specsub">What the receiver hears now, 0.25 s average</p>
+        <div class="chart spec"><canvas></canvas><div class="tip" hidden></div></div>
+        <h3 style="margin-top:16px">Survey</h3>
+        <p class="sub survsub"></p>
+        <div class="legend survlegend" hidden>
+          <span style="--c: var(--series-1)">noise floor</span>
+          <span style="--c: var(--series-2)">99th percentile</span>
+        </div>
+        <div class="chart surv"><canvas></canvas><div class="tip" hidden></div></div>
+        <details class="survtable" hidden><summary>Table</summary><div class="tablewrap"><table></table></div></details>
+      </div>
+    </div>`;
+  const v = { name, sec, frame: null, seq: 0, state: null, polling: false, hover: {} };
+  v.q = s => sec.querySelector(s);
+  const span = v.q(".span");
+  span.addEventListener("input", () => { v.q(".spanv").textContent = span.value + " dB"; drawRd(v); });
+  for (const s of [".dop", ".centre", ".maxd"]) v.q(s).addEventListener("change", () => drawRd(v));
+  for (const [cls, draw] of [["rd", drawRd], ["spec", drawSpectrum], ["surv", drawSurvey]]) {
+    const cv = v.q(`.${cls} canvas`);
+    cv.addEventListener("mousemove", e => { v.hover[cls] = [e.offsetX, e.offsetY]; draw(v); });
+    cv.addEventListener("mouseleave", () => { v.hover[cls] = null; v.q(`.${cls} .tip`).hidden = true; draw(v); });
+  }
+  return v;
+}
+
+function updateReceiver(v, b) {
+  v.state = b;
+  v.q("h2").textContent = b.name;
+  v.q(".settings").textContent = b.attached ? b.describe : "not attached here · " + b.describe;
+  const s = b.stream;
+  v.q(".stream").innerHTML = s && s.connected ? `
+    <div><b>${fmt(s.rate / 1e3, 1)} kS/s</b>stream</div>
+    <div><b>${fmt(s.level_dbfs, 1)} dBFS</b>level (rms)</div>
+    <div><b>${fmt(s.peak_dbfs, 1)} dBFS</b>peak</div>
+    <div><b>${s.lost_frames}</b>frames lost</div>
+    ${s.agc_gain != null ? `<div><b>${s.agc_gain}</b>gain (agc)</div>` : ""}
+    ${s.recording ? `<div><b>${fmt(s.recording.seconds, 1)} s</b>recording ${s.recording.path.split("/").pop()}</div>` : ""}`
+    : `<div class="note">not streaming</div>`;
+  const flags = [];
+  if (s && s.connected && s.rate > 0 && s.peak_dbfs > -1)
+    flags.push(`<div class="flag"><span class="icon" style="color:var(--serious)">⚠</span>Clipping: lower the gain</div>`);
+  if (s && s.connected && s.rate === 0)
+    flags.push(`<div class="flag"><span class="icon" style="color:var(--critical)">✕</span>No samples: is rx-spi running? (<code>ensure</code>)</div>`);
+  v.q(".flags").innerHTML = flags.join("");
+  const l = b.live;
+  if (l && l.frame_seq > v.seq && !v.polling) pollRd(v);
+  drawRd(v); drawSpectrum(v); drawSurvey(v);
+}
+
+async function pollRd(v) {
+  v.polling = true;
+  while (true) {
+    try {
+      const r = await fetch(`/rd/${encodeURIComponent(v.name)}?after=${v.seq}`);
+      if (r.status === 404) break;
+      if (r.status === 200) {
+        const buf = await r.arrayBuffer(), dv = new DataView(buf);
+        const f = {
+          seq: dv.getUint32(0, true), nd: dv.getUint32(4, true), nr: dv.getUint32(8, true),
+          lo: dv.getFloat32(12, true), step: dv.getFloat32(16, true),
+          hz: dv.getFloat32(20, true), m: dv.getFloat32(24, true), zero: dv.getUint32(28, true),
+          cells: new Uint8Array(buf, 32), at: Date.now(),
+        };
+        v.seq = f.seq; v.frame = f; drawRd(v);
+      }
+    } catch (e) { await new Promise(r => setTimeout(r, 2000)); }
+  }
+  v.polling = false;
+}
+
+function drawRd(v) {
+  const cv = v.q(".rd canvas"), tipEl = v.q(".rd .tip");
+  const { ctx, w, h } = fit(cv, 420);
+  const b = v.state, l = b && b.live, f = v.frame;
+  const sub = v.q(".rdsub");
+  const r = { x: 58, y: 8, w: w - 58 - 64, h: h - 8 - 44 };
+  if (!l || !b.rd || b.rd === "off") {
+    sub.textContent = "Off for this receiver: `rd chirp` or `rd passive` in the console";
+    return;
+  }
+  const lk = l.lock;
+  const mode = b.rd.startsWith("passive") ? "passive: the direct path is the reference, so it sits at zero"
+    : lk ? `locked to the TX: direct path moved to zero (found at ${fmt(lk.delay_us, 1)} µs into the PRI, carrier offset ${fmt(lk.cfo_hz, 1)} Hz, ${fmt(lk.snr_db, 0)} dB over the median)`
+         : "NOT locked to the TX (no direct path 15 dB over the median): range and Doppler are relative to nothing";
+  sub.textContent = `${b.rd} · ${l.cpi_ms} ms CPI · ${mode}`;
+  if (!f) { ctx.fillStyle = css("--text-muted"); ctx.fillText("Waiting for the first CPI…", r.x, r.y + 20); return; }
+
+  const spanDb = +v.q(".span").value, dopSpan = +v.q(".dop").value, maxD = +v.q(".maxd").value;
+  // Strongest cell, for the colour scale and the "strongest" centre.
+  let pk = 0, pki = 0;
+  for (let i = 0; i < f.cells.length; i++) if (f.cells[i] > pk) { pk = f.cells[i]; pki = i; }
+  const peakDb = f.lo + pk * f.step, floorDb = peakDb - spanDb;
+  const pkRow = Math.floor(pki / f.nr);
+  const centreRow = v.q(".centre").value === "peak" ? pkRow : f.nd / 2;
+  const half = dopSpan > 0 ? Math.min(Math.round(dopSpan / f.hz), Math.floor(f.nd / 2)) : Math.floor(f.nd / 2);
+  const rows = [];
+  for (let k = -half; k < (dopSpan > 0 ? half + 1 : f.nd - half); k++) rows.push(((Math.round(centreRow) + k) % f.nd + f.nd) % f.nd);
+  // Range bins shown: all, or a little behind zero up to the chosen range.
+  const c0 = maxD > 0 ? Math.max(0, f.zero - Math.max(2, Math.ceil(maxD / 10 / f.m))) : 0;
+  const c1 = maxD > 0 ? Math.min(f.nr, f.zero + Math.ceil(maxD / f.m) + 1) : f.nr;
+  const nCols = c1 - c0;
+  const mOf = c => (c0 + c - f.zero) * f.m;            // range at shown column c (its centre)
+
+  // Doppler across, delay up: one pixel per cell, scaled up without smoothing.
+  const img = new ImageData(rows.length, nCols);
+  for (let x = 0; x < rows.length; x++) {
+    const base = rows[x] * f.nr;
+    for (let d = 0; d < nCols; d++) {
+      const db = f.lo + f.cells[base + c0 + d] * f.step;
+      const t = Math.max(0, Math.min(255, Math.round((db - floorDb) / spanDb * 255)));
+      const p = ((nCols - 1 - d) * rows.length + x) * 4;
+      img.data[p] = lut[t * 3]; img.data[p + 1] = lut[t * 3 + 1]; img.data[p + 2] = lut[t * 3 + 2]; img.data[p + 3] = 255;
+    }
+  }
+  const off = new OffscreenCanvas(rows.length, nCols);
+  off.getContext("2d").putImageData(img, 0, 0);
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(off, r.x, r.y, r.w, r.h);
+
+  const hzOf = x => (rows[0] - f.nd / 2 + x) * f.hz;     // Doppler at image column x
+  const d0 = hzOf(0), d1 = hzOf(rows.length);
+  const xs = hz => r.x + (hz - d0) / (d1 - d0) * r.w;
+  // Each cell spans half a bin either side of its range.
+  const m0 = mOf(-0.5), m1 = mOf(nCols - 0.5);
+  const ys = m => r.y + r.h - (m - m0) / (m1 - m0) * r.h;
+  axes(ctx, r, xs, ys, ticks(d0, d1, 7), ticks(m0, m1, 6), "Doppler (Hz)", "bistatic range (m)",
+       x => x.toFixed(0), y => y.toFixed(0), false);
+
+  // Colour legend.
+  const cb = { x: r.x + r.w + 14, y: r.y, w: 10, h: r.h };
+  for (let i = 0; i < cb.h; i++) {
+    const t = Math.round((1 - i / cb.h) * 255);
+    ctx.fillStyle = `rgb(${lut[t * 3]},${lut[t * 3 + 1]},${lut[t * 3 + 2]})`;
+    ctx.fillRect(cb.x, cb.y + i, cb.w, 1);
+  }
+  ctx.font = "11px system-ui, sans-serif"; ctx.fillStyle = css("--text-muted"); ctx.textAlign = "left"; ctx.textBaseline = "middle";
+  for (const t of ticks(floorDb, peakDb, 5)) ctx.fillText(t.toFixed(0), cb.x + cb.w + 4, cb.y + cb.h - (t - floorDb) / spanDb * cb.h);
+  ctx.fillText("dB", cb.x, cb.y + cb.h + 12);
+
+  // Hover: crosshair and the cell's values.
+  const hv = v.hover.rd;
+  if (hv && hv[0] >= r.x && hv[0] < r.x + r.w && hv[1] >= r.y && hv[1] < r.y + r.h) {
+    const x = Math.floor((hv[0] - r.x) / r.w * rows.length), d = Math.floor((r.y + r.h - hv[1]) / r.h * nCols);
+    const db = f.lo + f.cells[rows[x] * f.nr + c0 + d] * f.step, m = mOf(d);
+    ctx.strokeStyle = css("--text-secondary"); ctx.lineWidth = 1; ctx.setLineDash([3, 3]);
+    ctx.beginPath(); ctx.moveTo(hv[0] + 0.5, r.y); ctx.lineTo(hv[0] + 0.5, r.y + r.h);
+    ctx.moveTo(r.x, hv[1] + 0.5); ctx.lineTo(r.x + r.w, hv[1] + 0.5); ctx.stroke(); ctx.setLineDash([]);
+    tip(tipEl, `<span class="k">Doppler</span> ${fmt(hzOf(x), 1)} Hz<br><span class="k">range</span> ${fmt(m, 0)} m
+      (${fmt(m / 299.792458, 1)} µs)<br><span class="k">level</span> ${fmt(db, 1)} dB · ${fmt(db - peakDb, 1)} below peak`, hv[0], hv[1], { w, h });
+  } else tipEl.hidden = true;
+
+  const age = (Date.now() - f.at) / 1000;
+  ctx.fillStyle = css("--text-muted"); ctx.textAlign = "right"; ctx.textBaseline = "top";
+  const surveying = l.survey && l.survey.running;
+  ctx.fillText(surveying ? "paused during the survey" : `CPI ${f.seq}` + (age > 3 ? ` · ${age.toFixed(0)} s old` : ""), r.x + r.w, r.y + r.h + 20);
+}
+
+function drawSpectrum(v) {
+  const cv = v.q(".spec canvas"), tipEl = v.q(".spec .tip");
+  const { ctx, w, h } = fit(cv, 170);
+  const l = v.state && v.state.live;
+  const r = { x: 50, y: 8, w: w - 50 - 10, h: h - 8 - 40 };
+  if (!l || !l.spectrum.length) { ctx.fillStyle = css("--text-muted"); ctx.fillText("No spectrum yet", r.x, r.y + 20); return; }
+  const sp = l.spectrum.map(x => x == null ? -200 : x), n = sp.length, fs = l.spectrum_hz;
+  const khz = i => (i - n / 2) * fs / n / 1e3;
+  const top = Math.ceil(Math.max(...sp) / 10) * 10 + 5;
+  const sorted = [...sp].sort((a, b) => a - b), bottom = Math.floor(sorted[Math.floor(n * 0.1)] / 10) * 10 - 10;
+  const xs = k => r.x + (k - khz(0)) / (khz(n - 1) - khz(0)) * r.w;
+  const ys = db => r.y + (top - Math.max(bottom, Math.min(top, db))) / (top - bottom) * r.h;
+  axes(ctx, r, xs, ys, ticks(-125, 125, 5), ticks(bottom, top, 4), "offset from the LO (kHz)", "dBFS",
+       x => x.toFixed(0), y => y.toFixed(0));
+  ctx.strokeStyle = css("--series-1"); ctx.lineWidth = 2; ctx.lineJoin = "round";
+  ctx.beginPath();
+  sp.forEach((db, i) => i ? ctx.lineTo(xs(khz(i)), ys(db)) : ctx.moveTo(xs(khz(i)), ys(db)));
+  ctx.stroke();
+  const hv = v.hover.spec;
+  if (hv && hv[0] >= r.x && hv[0] <= r.x + r.w) {
+    const i = Math.max(0, Math.min(n - 1, Math.round((hv[0] - r.x) / r.w * (n - 1))));
+    const x = xs(khz(i));
+    ctx.strokeStyle = css("--text-secondary"); ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(x + 0.5, r.y); ctx.lineTo(x + 0.5, r.y + r.h); ctx.stroke();
+    ctx.fillStyle = css("--series-1"); ctx.strokeStyle = css("--surface-1"); ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(x, ys(sp[i]), 4, 0, 7); ctx.fill(); ctx.stroke();
+    const mhz = v.state.freq_mhz + khz(i) / 1e3;
+    tip(tipEl, `<span class="k">offset</span> ${fmt(khz(i), 1)} kHz (${fmt(mhz, 4)} MHz)<br><span class="k">level</span> ${fmt(sp[i], 1)} dBFS`, x, hv[1], { w, h });
+  } else tipEl.hidden = true;
+}
+
+// The three non-overlapping 20 MHz Wi-Fi channels in the 2.4 GHz band.
+const WIFI = [[1, 2412], [6, 2437], [11, 2462]];
+const wifiAt = mhz => WIFI.find(([, c]) => Math.abs(mhz - c) <= 10);
+
+function drawSurvey(v) {
+  const cv = v.q(".surv canvas"), tipEl = v.q(".surv .tip");
+  const sv = v.state && v.state.live && v.state.live.survey;
+  const rows = sv ? sv.rows : [];
+  const sub = v.q(".survsub");
+  v.q(".survlegend").hidden = !rows.length;
+  v.q(".survtable").hidden = !rows.length;
+  if (!rows.length) {
+    sub.textContent = sv && sv.running ? "Starting…" : "None yet: `survey` in the console sweeps the band (it needs no transmitter)";
+    fit(cv, 0); return;
+  }
+  const { ctx, w, h } = fit(cv, 200);
+  const r = { x: 50, y: 10, w: w - 50 - 70, h: h - 10 - 40 };
+  const done = rows.length, total = Math.round((sv.to - sv.from) / ((rows.length > 1 ? rows[1][0] - rows[0][0] : 1))) + 1;
+  sub.textContent = sv.running ? `Scanning ${fmt(rows[done - 1][0], 1)} MHz · ${done} of ${total}`
+    : `${fmt(sv.from, 0)}–${fmt(sv.to, 0)} MHz` + (sv.best != null ? ` · quietest in the ISM band: ${sv.best} MHz` : "")
+      + (sv.finished_unix ? ` · finished ${new Date(sv.finished_unix * 1000).toLocaleTimeString()}` : "");
+  const floor = rows.map(r => r[1]), p99 = rows.map(r => r[1] + r[2]);
+  const lo = Math.floor(Math.min(...floor) / 5) * 5 - 5, hi = Math.ceil(Math.max(...p99) / 5) * 5 + 5;
+  const xs = mhz => r.x + (mhz - sv.from) / Math.max(1e-9, sv.to - sv.from) * r.w;
+  const ys = db => r.y + (hi - db) / (hi - lo) * r.h;
+  // Wi-Fi channels as shaded bands behind the lines, clipped to the sweep.
+  ctx.save();
+  ctx.font = "11px system-ui, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "top";
+  for (const [ch, c] of WIFI) {
+    const x0 = xs(Math.max(c - 10, sv.from)), x1 = xs(Math.min(c + 10, sv.to));
+    if (x1 <= x0) continue;
+    ctx.fillStyle = css("--text-secondary"); ctx.globalAlpha = 0.09;
+    ctx.fillRect(x0, r.y, x1 - x0, r.h);
+    ctx.globalAlpha = 1; ctx.fillStyle = css("--text-muted");
+    if (x1 - x0 > 40) ctx.fillText(`Wi-Fi ch ${ch}`, (x0 + x1) / 2, r.y + 2);
+  }
+  ctx.restore();
+  axes(ctx, r, xs, ys, ticks(sv.from, sv.to, 6), ticks(lo, hi, 4), "frequency (MHz)", "dBFS",
+       x => x.toFixed(0), y => y.toFixed(0));
+  if (sv.best != null) {
+    const x = xs(sv.best);
+    ctx.strokeStyle = css("--text-secondary"); ctx.lineWidth = 1; ctx.setLineDash([2, 3]);
+    ctx.beginPath(); ctx.moveTo(x + 0.5, r.y); ctx.lineTo(x + 0.5, r.y + r.h); ctx.stroke(); ctx.setLineDash([]);
+    // Labelled at the foot of the plot, clear of the line-end labels.
+    ctx.fillStyle = css("--text-secondary"); ctx.font = "11px system-ui, sans-serif"; ctx.textAlign = x > r.x + r.w - 60 ? "right" : "left";
+    ctx.textBaseline = "bottom"; ctx.fillText(`quietest ${sv.best}`, x + (ctx.textAlign === "right" ? -4 : 4), r.y + r.h - 3);
+  }
+  const line = (vals, color) => {
+    ctx.strokeStyle = css(color); ctx.lineWidth = 2; ctx.lineJoin = "round"; ctx.beginPath();
+    vals.forEach((db, i) => i ? ctx.lineTo(xs(rows[i][0]), ys(db)) : ctx.moveTo(xs(rows[i][0]), ys(db)));
+    ctx.stroke();
+    if (vals.length === 1) { ctx.fillStyle = css(color); ctx.beginPath(); ctx.arc(xs(rows[0][0]), ys(vals[0]), 4, 0, 7); ctx.fill(); }
+  };
+  line(floor, "--series-1"); line(p99, "--series-2");
+  // Direct labels at the line ends, in text ink.
+  ctx.font = "11px system-ui, sans-serif"; ctx.fillStyle = css("--text-secondary"); ctx.textAlign = "left"; ctx.textBaseline = "middle";
+  const ex = xs(rows[done - 1][0]) + 6;
+  let yf = ys(floor[done - 1]), yp = ys(p99[done - 1]);
+  if (Math.abs(yf - yp) < 12) { const m = (yf + yp) / 2; yf = m + 6; yp = m - 6; }
+  ctx.fillText("floor", ex, yf); ctx.fillText("p99", ex, yp);
+  if (sv.running) {
+    const x = xs(rows[done - 1][0]);
+    ctx.strokeStyle = css("--series-2"); ctx.globalAlpha = 0.35; ctx.lineWidth = 6;
+    ctx.beginPath(); ctx.moveTo(x, r.y); ctx.lineTo(x, r.y + r.h); ctx.stroke(); ctx.globalAlpha = 1;
+  }
+  const hv = v.hover.surv;
+  if (hv && hv[0] >= r.x - 4 && hv[0] <= r.x + r.w + 4) {
+    let i = 0;
+    rows.forEach((row, k) => { if (Math.abs(xs(row[0]) - hv[0]) < Math.abs(xs(rows[i][0]) - hv[0])) i = k; });
+    const x = xs(rows[i][0]);
+    ctx.strokeStyle = css("--text-secondary"); ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(x + 0.5, r.y); ctx.lineTo(x + 0.5, r.y + r.h); ctx.stroke();
+    for (const [db, c] of [[floor[i], "--series-1"], [p99[i], "--series-2"]]) {
+      ctx.fillStyle = css(c); ctx.strokeStyle = css("--surface-1"); ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(x, ys(db), 4, 0, 7); ctx.fill(); ctx.stroke();
+    }
+    const row = rows[i];
+    const wifi = wifiAt(row[0]);
+    tip(tipEl, `<b>${fmt(row[0], 1)} MHz</b>${wifi ? ` <span class="k">· Wi-Fi ch ${wifi[0]}</span>` : ""}<br><span class="k">noise floor</span> ${fmt(row[1], 1)} dBFS
+      <br><span class="k">99th percentile</span> ${fmt(row[1] + row[2], 1)} dBFS<br><span class="k">max</span> ${fmt(row[1] + row[3], 1)} dBFS
+      <br><span class="k">bursty</span> ${fmt(row[4] * 100, 1)}% of the time`, x, hv[1], { w, h });
+  } else tipEl.hidden = true;
+  const table = v.q(".survtable table");
+  if (table.dataset.n !== String(done) || table.dataset.best !== String(sv.best)) {
+    table.dataset.n = done; table.dataset.best = sv.best;
+    table.innerHTML = "<tr><th>MHz</th><th>floor dBFS</th><th>p99 dBFS</th><th>max dBFS</th><th>bursty</th></tr>" +
+      rows.map(r => `<tr${r[0] === sv.best ? ' class="best"' : ""}><td>${fmt(r[0], 1)}</td><td>${fmt(r[1], 1)}</td>
+        <td>${fmt(r[1] + r[2], 1)}</td><td>${fmt(r[1] + r[3], 1)}</td><td>${fmt(r[4] * 100, 1)}%</td></tr>`).join("");
+  }
+}
+
+// ---------- transmitters: stored settings only ----------
+
+function transmitterView(name) {
+  const sec = document.createElement("section");
+  sec.className = "board";
+  sec.innerHTML = `<h2></h2><span class="role">transmitter</span><p class="settings"></p>
+    <p class="note">Stored settings on this machine; the page does not query the transmitter.</p>`;
+  return { name, sec, q: s => sec.querySelector(s) };
+}
+
+function updateTransmitter(v, b) {
+  v.q("h2").textContent = b.name;
+  v.q(".settings").textContent = (b.attached ? "" : "not attached here · ") + b.describe;
+}
+
+// ---------- the page ----------
+
+function redrawAll() {
+  for (const v of boards.values()) if (v.state) { drawRd(v); drawSpectrum(v); drawSurvey(v); }
+}
+window.addEventListener("resize", redrawAll);
+
+function setConn(ok, text) {
+  const c = document.getElementById("conn");
+  c.innerHTML = `<span class="dot" style="background:var(${ok ? "--good" : "--critical"})"></span>${text}`;
+}
+
+async function poll() {
+  try {
+    const r = await fetch("/state");
+    const s = await r.json();
+    lastState = s;
+    setConn(true, "live");
+    document.getElementById("host").textContent = s.host ? "on " + s.host : "";
+    document.title = "radarhost" + (s.host ? " · " + s.host : "");
+    const main = document.getElementById("boards");
+    if (!s.boards.length) main.innerHTML = `<p class="empty">No boards configured here: <code>add &lt;name&gt; tx|rx &lt;id&gt;</code> in the console.</p>`;
+    const names = new Set(s.boards.map(b => b.name));
+    for (const [name, v] of boards) if (!names.has(name)) { v.sec.remove(); boards.delete(name); }
+    // Receivers first: they are what this page is for.
+    const ordered = [...s.boards].sort((a, b) => (a.role === "rx" ? 0 : 1) - (b.role === "rx" ? 0 : 1));
+    ordered.forEach((b, idx) => {
+      let v = boards.get(b.name);
+      if (!v || v.role !== b.role) {
+        if (v) v.sec.remove();
+        v = b.role === "rx" ? receiverView(b.name) : transmitterView(b.name);
+        v.role = b.role; boards.set(b.name, v);
+        main.querySelector(".empty")?.remove();
+      }
+      if (main.children[idx] !== v.sec) main.insertBefore(v.sec, main.children[idx] || null);
+      if (b.role === "rx") updateReceiver(v, b); else updateTransmitter(v, b);
+    });
+  } catch (e) {
+    setConn(false, "radarhost not reachable");
+  }
+  setTimeout(poll, 500);
+}
+
+// ---------- the console ----------
+
+const out = document.getElementById("out"), cmd = document.getElementById("cmd");
+let consoleEnd = 0;
+const history = [];
+let historyAt = 0;
+
+function appendOut(lines) {
+  const atBottom = out.scrollHeight - out.scrollTop - out.clientHeight < 24;
+  out.textContent += lines.map(l => l + "\n").join("");
+  // Keep the page light: the last 2000 lines.
+  const all = out.textContent.split("\n");
+  if (all.length > 2000) out.textContent = all.slice(-2000).join("\n");
+  if (atBottom) out.scrollTop = out.scrollHeight;
+}
+
+async function pollConsole() {
+  while (true) {
+    try {
+      const r = await fetch(`/console?after=${consoleEnd}`);
+      const t = await r.json();
+      if (t.end < consoleEnd) out.textContent = "";      // radarhost restarted
+      if (t.lines.length) appendOut(t.lines);
+      consoleEnd = t.end;
+    } catch (e) { await new Promise(r => setTimeout(r, 2000)); }
+  }
+}
+
+document.getElementById("cmdform").addEventListener("submit", async e => {
+  e.preventDefault();
+  const line = cmd.value.trim();
+  if (!line) return;
+  if (history[history.length - 1] !== line) history.push(line);
+  historyAt = history.length;
+  cmd.value = "";
+  try {
+    const r = await fetch("/command", { method: "POST", headers: { "X-Radarhost": "1" }, body: line });
+    if (r.status !== 202) appendOut([`(not sent: ${(await r.text()).trim() || r.status})`]);
+  } catch (err) { appendOut(["(not sent: radarhost not reachable)"]); }
+  out.scrollTop = out.scrollHeight;
+});
+
+cmd.addEventListener("keydown", e => {
+  if (e.key === "ArrowUp" && historyAt > 0) { historyAt--; cmd.value = history[historyAt]; e.preventDefault(); }
+  else if (e.key === "ArrowDown") { historyAt = Math.min(history.length, historyAt + 1); cmd.value = history[historyAt] || ""; e.preventDefault(); }
+});
+
+// `?theme=dark` or `?theme=light` overrides the system setting.
+const theme = new URLSearchParams(location.search).get("theme");
+if (theme === "dark" || theme === "light") document.documentElement.dataset.theme = theme;
+buildLut();
+poll();
+pollConsole();
+</script>
+</body>
+</html>

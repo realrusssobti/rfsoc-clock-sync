@@ -1,0 +1,114 @@
+Running load-rx
+loaded 3 segments, 139324 bytes in 0.62 s (225 kB/s); running at 0x40378744
+Running load-tx
+loaded 3 segments, 145908 bytes in 0.62 s (235 kB/s); running at 0x403786b0
+Running tx-initial-off
+ok 2441 MHz, power 60, 40 MS/s, 16000 samples, 0 passes
+Running tx-rate
+ok 2441 MHz, power 60, 40 MS/s, 16000 samples, 0 passes
+Running tx-initial-tone
+ok 2441 MHz, power 60, 40 MS/s, 16000 samples, 0 passes
+Running tx-power
+ok 2441 MHz, power 100, 40 MS/s, 16000 samples, 0 passes
+Running tx-frequency
+ok 2440 MHz, power 100, 40 MS/s, 16000 samples, 0 passes
+Running tx-tone
+ok 2440 MHz, power 100, 40 MS/s, 16000 samples, 0 passes
+Running clockinfo-primary
+pll 3233109 dac 40000000 n 16000 k 400
+Running monitor-primary
+PHASE_ACQUIRE residual=+9.941 Hz error=+4.072 ppb phase=+1509.94 deg SNR=31.1 dB DFC=0
+PHASE_ACQUIRE residual=+10.008 Hz error=+4.100 ppb phase=+5111.57 deg SNR=31.4 dB DFC=0
+PHASE_ACQUIRE residual=+9.787 Hz error=+4.010 ppb phase=+8806.20 deg SNR=31.6 dB DFC=0
+PHASE_ACQUIRE residual=+10.050 Hz error=+4.117 ppb phase=+12376.66 deg SNR=31.0 dB DFC=0
+Restored starting DFC 0 and stopped forwarding
+Running tx-shift
+ok 2440 MHz, power 100, 40 MS/s, 16000 samples, 0 passes
+Running clockinfo-shifted
+pll 3233109 dac 40000000 n 16000 k 404
+Running monitor-shifted
+PHASE_ACQUIRE residual=+10.098 Hz error=+4.137 ppb phase=+797.37 deg SNR=30.6 dB DFC=0
+PHASE_ACQUIRE residual=+9.997 Hz error=+4.095 ppb phase=+4385.96 deg SNR=30.5 dB DFC=0
+PHASE_ACQUIRE residual=+9.814 Hz error=+4.021 ppb phase=+8056.19 deg SNR=31.2 dB DFC=0
+PHASE_ACQUIRE residual=+9.889 Hz error=+4.051 ppb phase=+11550.17 deg SNR=31.2 dB DFC=0
+Restored starting DFC 0 and stopped forwarding
+{
+  "primary_beat_hz": 20365.2556965665,
+  "shifted_beat_hz": 10365.159563976,
+  "primary_windows": 222,
+  "shifted_windows": 245,
+  "expected_change_hz": -10000.0,
+  "observed_change_hz": -10000.0961325905,
+  "error_hz": -0.09613259049910994,
+  "tolerance_hz": 100,
+  "passed": true
+}
+Running tx-restore-tone
+ok 2440 MHz, power 100, 40 MS/s, 16000 samples, 0 passes
+Running clockinfo-restored
+pll 3233109 dac 40000000 n 16000 k 400
+Running control
+FREQUENCY_ACQUIRE residual=+10.005 Hz error=+4.099 ppb phase=? deg SNR=30.9 dB DFC=0
+FREQUENCY_ACQUIRE residual=+9.947 Hz error=+4.075 ppb phase=? deg SNR=30.7 dB DFC=0
+FREQUENCY_ACQUIRE residual=+2.525 Hz error=+1.034 ppb phase=? deg SNR=31.4 dB DFC=-1022
+FREQUENCY_ACQUIRE residual=+0.567 Hz error=+0.232 ppb phase=? deg SNR=31.4 dB DFC=-1284
+QUALIFYING residual=-0.169 Hz error=-0.069 ppb phase=+2.36 deg SNR=31.0 dB DFC=-1355
+QUALIFYING residual=-0.154 Hz error=-0.063 ppb phase=+3.34 deg SNR=31.3 dB DFC=-1377
+QUALIFYING residual=-0.074 Hz error=-0.030 ppb phase=+2.16 deg SNR=30.8 dB DFC=-1367
+QUALIFYING residual=+0.079 Hz error=+0.033 ppb phase=+3.30 deg SNR=30.8 dB DFC=-1374
+QUALIFYING residual=-0.132 Hz error=-0.054 ppb phase=+2.96 deg SNR=30.4 dB DFC=-1378
+QUALIFYING residual=+0.104 Hz error=+0.043 ppb phase=+0.02 deg SNR=31.1 dB DFC=-1350
+QUALIFYING residual=-0.014 Hz error=-0.006 ppb phase=-1.22 deg SNR=30.6 dB DFC=-1349
+QUALIFYING residual=+0.021 Hz error=+0.009 ppb phase=+1.54 deg SNR=30.7 dB DFC=-1383
+QUALIFYING residual=+0.070 Hz error=+0.029 ppb phase=+7.07 deg SNR=30.5 dB DFC=-1409
+QUALIFYING residual=+0.100 Hz error=+0.041 ppb phase=+4.62 deg SNR=30.8 dB DFC=-1413
+LOCKED_COHERENT residual=-0.177 Hz error=-0.072 ppb phase=-0.21 deg SNR=30.8 dB DFC=-1391
+LOCKED_COHERENT residual=+0.096 Hz error=+0.039 ppb phase=-0.80 deg SNR=31.2 dB DFC=-1362
+LOCKED_COHERENT residual=+0.192 Hz error=+0.079 ppb phase=-3.83 deg SNR=30.4 dB DFC=-1342
+LOCKED_COHERENT residual=+0.000 Hz error=+0.000 ppb phase=-3.73 deg SNR=30.4 dB DFC=-1344
+LOCKED_COHERENT residual=-0.106 Hz error=-0.044 ppb phase=-3.15 deg SNR=30.6 dB DFC=-1348
+LOCKED_COHERENT residual=+0.093 Hz error=+0.038 ppb phase=+4.55 deg SNR=30.2 dB DFC=-1392
+LOCKED_COHERENT residual=-0.142 Hz error=-0.058 ppb phase=-1.82 deg SNR=30.9 dB DFC=-1353
+LOCKED_COHERENT residual=+0.038 Hz error=+0.015 ppb phase=-0.37 deg SNR=30.3 dB DFC=-1363
+LOCKED_COHERENT residual=-0.158 Hz error=-0.065 ppb phase=+2.96 deg SNR=29.9 dB DFC=-1401
+LOCKED_COHERENT residual=-0.110 Hz error=-0.045 ppb phase=-1.30 deg SNR=30.1 dB DFC=-1364
+LOCKED_COHERENT residual=-0.119 Hz error=-0.049 ppb phase=+1.30 deg SNR=29.6 dB DFC=-1379
+LOCKED_COHERENT residual=-0.082 Hz error=-0.034 ppb phase=+1.89 deg SNR=30.5 dB DFC=-1388
+LOCKED_COHERENT residual=-0.075 Hz error=-0.031 ppb phase=-3.60 deg SNR=30.5 dB DFC=-1347
+LOCKED_COHERENT residual=-0.076 Hz error=-0.031 ppb phase=-1.85 deg SNR=30.6 dB DFC=-1351
+LOCKED_COHERENT residual=+0.050 Hz error=+0.020 ppb phase=+2.88 deg SNR=30.7 dB DFC=-1380
+LOCKED_COHERENT residual=-0.031 Hz error=-0.013 ppb phase=+0.03 deg SNR=30.6 dB DFC=-1373
+LOCKED_COHERENT residual=+0.160 Hz error=+0.065 ppb phase=+1.32 deg SNR=30.6 dB DFC=-1378
+LOCKED_COHERENT residual=+0.215 Hz error=+0.088 ppb phase=-0.11 deg SNR=30.2 dB DFC=-1366
+LOCKED_COHERENT residual=+0.010 Hz error=+0.004 ppb phase=-1.26 deg SNR=30.5 dB DFC=-1370
+LOCKED_COHERENT residual=-0.017 Hz error=-0.007 ppb phase=-1.85 deg SNR=30.2 dB DFC=-1369
+LOCKED_COHERENT residual=-0.152 Hz error=-0.062 ppb phase=-0.20 deg SNR=31.2 dB DFC=-1379
+LOCKED_COHERENT residual=-0.070 Hz error=-0.029 ppb phase=-0.63 deg SNR=30.5 dB DFC=-1374
+LOCKED_COHERENT residual=-0.019 Hz error=-0.008 ppb phase=+1.13 deg SNR=30.8 dB DFC=-1391
+LOCKED_COHERENT residual=-0.041 Hz error=-0.017 ppb phase=-2.88 deg SNR=31.2 dB DFC=-1361
+LOCKED_COHERENT residual=-0.001 Hz error=-0.000 ppb phase=+4.68 deg SNR=31.0 dB DFC=-1399
+LOCKED_COHERENT residual=-0.103 Hz error=-0.042 ppb phase=+0.63 deg SNR=30.2 dB DFC=-1380
+LOCKED_COHERENT residual=-0.092 Hz error=-0.038 ppb phase=-1.90 deg SNR=30.0 dB DFC=-1361
+LOCKED_COHERENT residual=+0.006 Hz error=+0.003 ppb phase=-1.83 deg SNR=30.4 dB DFC=-1351
+LOCKED_COHERENT residual=+0.035 Hz error=+0.014 ppb phase=+1.07 deg SNR=30.6 dB DFC=-1373
+LOCKED_COHERENT residual=+0.122 Hz error=+0.050 ppb phase=+0.22 deg SNR=30.1 dB DFC=-1369
+LOCKED_COHERENT residual=-0.112 Hz error=-0.046 ppb phase=+4.85 deg SNR=30.5 dB DFC=-1413
+LOCKED_COHERENT residual=-0.015 Hz error=-0.006 ppb phase=-0.32 deg SNR=30.3 dB DFC=-1369
+LOCKED_COHERENT residual=+0.088 Hz error=+0.036 ppb phase=+0.78 deg SNR=30.1 dB DFC=-1374
+LOCKED_COHERENT residual=+0.120 Hz error=+0.049 ppb phase=+1.11 deg SNR=29.5 dB DFC=-1388
+LOCKED_COHERENT residual=-0.012 Hz error=-0.005 ppb phase=-0.73 deg SNR=30.2 dB DFC=-1378
+LOCKED_COHERENT residual=-0.210 Hz error=-0.086 ppb phase=+2.16 deg SNR=30.3 dB DFC=-1408
+LOCKED_COHERENT residual=-0.161 Hz error=-0.066 ppb phase=-2.55 deg SNR=30.4 dB DFC=-1369
+LOCKED_COHERENT residual=-0.076 Hz error=-0.031 ppb phase=-3.31 deg SNR=31.1 dB DFC=-1365
+LOCKED_COHERENT residual=+0.061 Hz error=+0.025 ppb phase=-3.36 deg SNR=30.7 dB DFC=-1355
+LOCKED_COHERENT residual=-0.111 Hz error=-0.045 ppb phase=-1.22 deg SNR=31.0 dB DFC=-1370
+LOCKED_COHERENT residual=+0.003 Hz error=+0.001 ppb phase=+1.51 deg SNR=30.9 dB DFC=-1386
+LOCKED_COHERENT residual=+0.040 Hz error=+0.016 ppb phase=-1.98 deg SNR=30.7 dB DFC=-1364
+LOCKED_COHERENT residual=+0.084 Hz error=+0.034 ppb phase=-1.56 deg SNR=30.6 dB DFC=-1365
+LOCKED_COHERENT residual=+0.257 Hz error=+0.105 ppb phase=+1.47 deg SNR=30.9 dB DFC=-1378
+LOCKED_COHERENT residual=+0.025 Hz error=+0.010 ppb phase=-0.81 deg SNR=30.7 dB DFC=-1364
+Restored starting DFC 0 and stopped forwarding
+Phase qualification: MET (10 degrees / 10 s); longest continuous qualifying interval: 55.380 s.
+Raw-sample excursion warnings: 304 windows.
+Coherent locked time: 45.380 s. Starting DFC restored: yes. Summary: /Users/rsobti/Documents/masters-thesis/artifacts/esp32-sync-20261119-uHQkXm/pair-low-power/control-summary.json
+TX disabled. Logs: /Users/rsobti/Documents/masters-thesis/artifacts/esp32-sync-20261119-uHQkXm/pair-low-power

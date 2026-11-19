@@ -1,0 +1,5 @@
+PHASE_ACQUIRE residual=+9.941 Hz error=+4.072 ppb phase=+1509.94 deg SNR=31.1 dB DFC=0
+PHASE_ACQUIRE residual=+10.008 Hz error=+4.100 ppb phase=+5111.57 deg SNR=31.4 dB DFC=0
+PHASE_ACQUIRE residual=+9.787 Hz error=+4.010 ppb phase=+8806.20 deg SNR=31.6 dB DFC=0
+PHASE_ACQUIRE residual=+10.050 Hz error=+4.117 ppb phase=+12376.66 deg SNR=31.0 dB DFC=0
+Restored starting DFC 0 and stopped forwarding

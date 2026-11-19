@@ -1,0 +1,14 @@
+[package]
+name = "clock-control"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+embedded-hal = "1.0.0"
+
+[features]
+default = ["std"]
+std = []

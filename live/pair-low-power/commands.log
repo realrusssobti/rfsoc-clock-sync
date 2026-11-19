@@ -1,0 +1,16 @@
+/Users/rsobti/Documents/academic/wcsng/esp_radar_s3_kumo/iqrx-host/target/release/espload -p /dev/cu.usbmodem21101 /Users/rsobti/Documents/academic/wcsng/esp_radar_s3_kumo/firmware/target/xtensa-esp32s3-none-elf/release/rx-spi 
+/Users/rsobti/Documents/academic/wcsng/esp_radar_s3_kumo/iqrx-host/target/release/espload -p /dev/cu.usbmodem12201 /Users/rsobti/Documents/academic/wcsng/esp_radar_s3_kumo/firmware/target/xtensa-esp32s3-none-elf/release/tx-spi 
+/Users/rsobti/Documents/academic/wcsng/esp_radar_s3_kumo/iqrx-host/target/release/txctl -p /dev/cu.usbmodem12201 off 
+/Users/rsobti/Documents/academic/wcsng/esp_radar_s3_kumo/iqrx-host/target/release/txctl -p /dev/cu.usbmodem12201 rate 40 
+/Users/rsobti/Documents/academic/wcsng/esp_radar_s3_kumo/iqrx-host/target/release/txctl -p /dev/cu.usbmodem12201 tone 1000000 511 
+/Users/rsobti/Documents/academic/wcsng/esp_radar_s3_kumo/iqrx-host/target/release/txctl -p /dev/cu.usbmodem12201 power 100 
+/Users/rsobti/Documents/academic/wcsng/esp_radar_s3_kumo/iqrx-host/target/release/txctl -p /dev/cu.usbmodem12201 freq 2440 
+/Users/rsobti/Documents/academic/wcsng/esp_radar_s3_kumo/iqrx-host/target/release/txctl -p /dev/cu.usbmodem12201 tone 1000000 511 
+/Users/rsobti/Documents/academic/wcsng/esp_radar_s3_kumo/iqrx-host/target/release/txctl -p /dev/cu.usbmodem12201 clockinfo 
+/Users/rsobti/Documents/academic/wcsng/esp_radar_s3_kumo/iqrx-host/target/release/phaselock --rx /dev/cu.usbmodem21101 --seconds 5 --pilot-hz 2440999847.412109375 --rx-lo 2441020000 --gain 12 --window-ms 20 --out /Users/rsobti/Documents/masters-thesis/artifacts/esp32-sync-20261119-uHQkXm/pair-low-power/monitor-primary.csv 
+/Users/rsobti/Documents/academic/wcsng/esp_radar_s3_kumo/iqrx-host/target/release/txctl -p /dev/cu.usbmodem12201 tone 1010000 511 
+/Users/rsobti/Documents/academic/wcsng/esp_radar_s3_kumo/iqrx-host/target/release/txctl -p /dev/cu.usbmodem12201 clockinfo 
+/Users/rsobti/Documents/academic/wcsng/esp_radar_s3_kumo/iqrx-host/target/release/phaselock --rx /dev/cu.usbmodem21101 --seconds 5 --pilot-hz 2441009847.412109375 --rx-lo 2441020000 --gain 12 --window-ms 20 --out /Users/rsobti/Documents/masters-thesis/artifacts/esp32-sync-20261119-uHQkXm/pair-low-power/monitor-shifted.csv 
+/Users/rsobti/Documents/academic/wcsng/esp_radar_s3_kumo/iqrx-host/target/release/txctl -p /dev/cu.usbmodem12201 tone 1000000 511 
+/Users/rsobti/Documents/academic/wcsng/esp_radar_s3_kumo/iqrx-host/target/release/txctl -p /dev/cu.usbmodem12201 clockinfo 
+/Users/rsobti/Documents/academic/wcsng/esp_radar_s3_kumo/iqrx-host/target/release/phaselock --rx /dev/cu.usbmodem21101 --seconds 60 --pilot-hz 2440999847.412109375 --rx-lo 2441020000 --gain 12 --window-ms 20 --update-ms 20 --phase-settle-ms 0 --phase-predict-ms 0 --kp 1.25 --ki 0.5 --control --out /Users/rsobti/Documents/masters-thesis/artifacts/esp32-sync-20261119-uHQkXm/pair-low-power/control.csv 

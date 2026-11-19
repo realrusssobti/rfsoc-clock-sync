@@ -1,0 +1,38 @@
+[package]
+name = "iqrx-host"
+version = "0.1.0"
+edition = "2024"
+
+[[bin]]
+name = "iqrx"
+path = "src/main.rs"
+
+[[bin]]
+name = "espload"
+path = "src/bin/espload.rs"
+
+[lib]
+name = "iqrx_host"
+path = "src/lib.rs"
+
+[[bin]]
+name = "radarhost"
+path = "src/bin/radarhost/main.rs"
+
+[[bin]]
+name = "txctl"
+path = "src/bin/txctl.rs"
+
+[[bin]]
+name = "clockctl"
+path = "src/bin/clockctl.rs"
+
+[dependencies]
+anyhow = "1"
+clap = { version = "4", features = ["derive", "env"] }
+rustfft = "6"
+serialport = { version = "4", default-features = false }
+clock-control = { path = "../clock-control" }
+
+[target.'cfg(windows)'.dependencies]
+ctrlc = "3.5"

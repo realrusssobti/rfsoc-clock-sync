@@ -1,0 +1,44 @@
+{
+  "frozen_s": 60.00658099999998,
+  "held_code": "-1216",
+  "resumed_code": "-1216",
+  "frozen_observed_codes": [
+    -1216
+  ],
+  "frozen_requests": 0,
+  "frozen_acks": 0,
+  "span_s": 240.93300008773804,
+  "max_gap_s": 0.03300023078918457,
+  "windows": {
+    "Steering": {
+      "start_s": 60.007405000000006,
+      "n": 1516,
+      "slope_ps_s": -0.2015478883368846,
+      "detrended_rms_ps": 81.59567827197257,
+      "band_rms_ps": 61.86754324619841,
+      "band_peak_hz": 1.1793398424969177,
+      "writes": 1949,
+      "locked_windows": 1999
+    },
+    "Frozen": {
+      "start_s": 120.007405,
+      "n": 1515,
+      "slope_ps_s": 78.66724069438365,
+      "detrended_rms_ps": 153.23790991270624,
+      "band_rms_ps": 64.7658671650121,
+      "band_peak_hz": 1.1801182846371796,
+      "writes": 0,
+      "locked_windows": 0
+    },
+    "Resumed": {
+      "start_s": 195.013986,
+      "n": 1516,
+      "slope_ps_s": 0.015447180274519379,
+      "detrended_rms_ps": 80.09846354274846,
+      "band_rms_ps": 58.8779312674276,
+      "band_peak_hz": 1.1793398424969177,
+      "writes": 1910,
+      "locked_windows": 1636
+    }
+  }
+}

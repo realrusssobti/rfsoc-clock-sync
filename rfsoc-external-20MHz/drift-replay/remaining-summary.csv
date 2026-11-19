@@ -1,0 +1,7 @@
+trace,scale,captures,updates,wrong_epochs,segments,max_abs_coarse_error_ns
+2026-11-12/sentinel-stability/D-full.csv,3,23,20,0,1,0.1310726318690456
+2026-11-12/sentinel-stability/D-full.csv,4,23,21,0,1,0.12625687317682122
+2026-11-12/sentinel-stability/corrected/D-full.csv,3,61,39,0,1,0.14012245332727957
+2026-11-12/sentinel-stability/corrected/D-full.csv,4,61,42,0,1,0.128537715657302
+2026-11-12/sentinel-warm-trial/baseline/D-full.csv,3,25,21,0,1,0.1145994152321208
+2026-11-12/sentinel-warm-trial/baseline/D-full.csv,4,25,21,0,1,0.13360566940372465

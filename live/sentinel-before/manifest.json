@@ -1,0 +1,92 @@
+{
+  "url": "http://192.168.44.222",
+  "created_utc": "2026-11-19T21:31:36.653304+00:00",
+  "requests": [
+    {
+      "path": "instrument/information",
+      "host_epoch_begin": 1795123896.6535501,
+      "host_epoch_end": 1795123896.853905,
+      "http_date": "Thu, 19 Nov 2026 21:31:42 GMT",
+      "file": "instrument.json",
+      "bytes": 85,
+      "sha256": "840b5827c1d9f51b5928a101deb663aeed3c7daaabe56acffec5592631e0fd3b"
+    },
+    {
+      "path": "version",
+      "host_epoch_begin": 1795123896.854368,
+      "host_epoch_end": 1795123896.942934,
+      "http_date": "Thu, 19 Nov 2026 21:31:42 GMT",
+      "file": "version.json",
+      "bytes": 41,
+      "sha256": "12fc6e412d4d2f83bbe7c6726f0fc4240ac818fc9c82a5bb9be5fe2827977e84"
+    },
+    {
+      "path": "getstatus",
+      "host_epoch_begin": 1795123896.943323,
+      "host_epoch_end": 1795123897.1259441,
+      "http_date": "Thu, 19 Nov 2026 21:31:42 GMT",
+      "file": "status.json",
+      "bytes": 88,
+      "sha256": "53ac68dc86ea06b6919f622a32bad1cc63a4ba6927d9c49b3bd750b1b88dcbdd"
+    },
+    {
+      "path": "getmeasurementstatus",
+      "host_epoch_begin": 1795123897.126508,
+      "host_epoch_end": 1795123897.281514,
+      "http_date": "Thu, 19 Nov 2026 21:31:42 GMT",
+      "file": "measurement.json",
+      "bytes": 31,
+      "sha256": "51b2d64266e4b3242797250bcb697664f39205d94b29b7e7965bad2ca2d0548f"
+    },
+    {
+      "path": "getchannellist",
+      "host_epoch_begin": 1795123897.28404,
+      "host_epoch_end": 1795123897.370788,
+      "http_date": "Thu, 19 Nov 2026 21:31:43 GMT",
+      "file": "channels.json",
+      "bytes": 35,
+      "sha256": "08c6d43fbbeb15726c0fb8c43e16e4db2e98c63cd893554be9385be602f8f0d8"
+    },
+    {
+      "path": "getchanneldatatypes",
+      "host_epoch_begin": 1795123897.372297,
+      "host_epoch_end": 1795123897.637644,
+      "http_date": "Thu, 19 Nov 2026 21:31:43 GMT",
+      "file": "datatypes.json",
+      "bytes": 293,
+      "sha256": "77f635b0175c3b3df8264be4afcf6931d478919c6883d92d45ce4ae974ab9aa5"
+    },
+    {
+      "path": "getsettings",
+      "host_epoch_begin": 1795123897.6384408,
+      "host_epoch_end": 1795123898.055285,
+      "http_date": "Thu, 19 Nov 2026 21:31:43 GMT",
+      "file": "settings.sta",
+      "bytes": 28392,
+      "sha256": "d0cfdda149d7d8a0168536b6a137bd906e4f5be52790fcad36f0ed4ce3cc6161"
+    },
+    {
+      "path": "getscreenshot",
+      "host_epoch_begin": 1795123898.056299,
+      "host_epoch_end": 1795123898.538836,
+      "http_date": "Thu, 19 Nov 2026 21:31:43 GMT",
+      "file": "screen.png",
+      "bytes": 34321,
+      "sha256": "43858edd2509733e9ebedd5915372794282d67ea49817334ad1571305c8a4b02"
+    }
+  ],
+  "complete": true,
+  "instrument": {
+    "HwType": "Sentinel",
+    "SerialNumber": "400133",
+    "HwCapabilities": []
+  },
+  "status": {
+    "measurementActive": false,
+    "modulesReady": true,
+    "referenceReady": true
+  },
+  "measurement": {
+    "measurementActive": false
+  }
+}

@@ -1,0 +1,8 @@
+{"channels": 
+    [
+        {"C": {"dataTypes": [ "tie", "te" ]}}, 
+        {"D": {"dataTypes": [ "tie", "te" ]}}, 
+        {"1": {"dataTypes": [ "tie", "2wayte", "pd", "fwdpdv", "revpdv", "esmc" ]}}, 
+        {"2": {"dataTypes": [ "tie", "2wayte", "pd", "fwdpdv", "revpdv", "esmc" ]}}
+    ]
+}

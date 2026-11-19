@@ -1,0 +1,4 @@
+   Compiling iqrx-host v0.1.0 (/private/tmp/esp32freeze-qaF5Ej/iqrx-host)
+warning: iqrx-host@0.1.0: tx-spi not embedded: provide RAM .bin images via RADARHOST_FIRMWARE, or build firmware/ with esptool on PATH
+warning: iqrx-host@0.1.0: rx-spi not embedded: provide RAM .bin images via RADARHOST_FIRMWARE, or build firmware/ with esptool on PATH
+    Finished `release` profile [optimized] target(s) in 6.98s

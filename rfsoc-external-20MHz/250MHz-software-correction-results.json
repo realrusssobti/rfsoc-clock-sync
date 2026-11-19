@@ -1,0 +1,8 @@
+{
+  "phase_before_deg": -23.954778470218965,
+  "phase_after_deg": -1.4548398508415465,
+  "software_advance_samples": 1,
+  "sample_rate_Hz": 4000000000.0,
+  "tone_frequency_Hz": 250000000.0,
+  "residual_phase_equivalent_delay_ps": 16.16488723157274
+}

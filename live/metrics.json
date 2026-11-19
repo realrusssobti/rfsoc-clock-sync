@@ -1,0 +1,26 @@
+{
+  "first_correction_s": 29.38302405175781,
+  "restore_s": 92.52944905175781,
+  "samples": 3663,
+  "max_gap_s": 0.03300023078918457,
+  "verified_incremental_samples": 3657,
+  "locked_windows": 1903,
+  "baseline": {
+    "start_s": 3.003000020980835,
+    "end_s": 25.377000093460083,
+    "slope_ppb": 4.2059836402550275,
+    "residual_rms_ns": 0.12176060183922613
+  },
+  "feedback": {
+    "start_s": 47.38800001144409,
+    "end_s": 87.51600003242493,
+    "slope_ppb": -0.00012972198462933676,
+    "residual_rms_ns": 0.08418288509567827
+  },
+  "recovery": {
+    "start_s": 98.53800010681152,
+    "end_s": 118.83299994468689,
+    "slope_ppb": 4.244871680262158,
+    "residual_rms_ns": 0.09287250726450469
+  }
+}

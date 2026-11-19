@@ -1,0 +1,4 @@
+[sudo] password for xilinx: Loading MTS overlay with external reference…
+CLKin0 selected; PLL1, PLL2 and PL clock locked.
+DAC playback enabled, 15.625 MHz {'0x3': 6, '0x4': 208, '0x5': 91, '0x147': 10, '0x153': 0, '0x154': 4, '0x182': 6, '0x183': 6, '0x184': 136}
+DAC off

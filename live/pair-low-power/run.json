@@ -1,0 +1,20 @@
+{
+  "tx_port": "/dev/cu.usbmodem12201",
+  "rx_port": "/dev/cu.usbmodem21101",
+  "control_seconds": "60",
+  "tx_freq_mhz": "2440",
+  "power": "100",
+  "tone_hz": "1000000",
+  "amplitude": "511",
+  "rx_lo_hz": "2441020000",
+  "gain": "12",
+  "window_ms": 20.0,
+  "update_ms": 20.0,
+  "phase_settle_ms": 0.0,
+  "kp": 1.25,
+  "ki": 0.5,
+  "phase_predict_ms": 0.0,
+  "started_utc": "2026-11-19T21:31:27.627886+00:00",
+  "identity_monitor_seconds": 5,
+  "identity_tolerance_hz": 100
+}

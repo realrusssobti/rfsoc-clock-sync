@@ -1,0 +1,90 @@
+<!DOCTYPE html><html>
+<head><link rel="stylesheet" href="/api.css"><title>Api Command List</title>
+</head>
+<body>
+<div class="list"><table><tr><th>API</th><th>Summary</th><th>HTTP</th><th>HTTPS</th></tr>
+<tr><td>
+<a href=/api/list>/api/list</a>
+</td><td><h1>Display a list of available API calls</h1><p>This also indicates the access modes allowed based on the current device configuration.</p></td><td align=center>&#10004</td><td align=center>&#10004</td></tr>
+<tr><td>
+/api/getkey
+</td><td><h1>Obtain API key for authentication</h1><p>The current security seed must be provided to this call as a parameter. If the correct seed is provided as e.g. <i>seed=1234</i> the required API key will be returned as plain text. The returned key should be used for all subsequent API calls requiring authentication. The API key changes each time Sentinel is restarted or the API seed is changed. </p></td><td align=center>&#10008</td><td align=center>&#10004</td></tr>
+<tr><td>
+<a href=/api/logout>/api/logout</a>
+</td><td><h1>Log out of the Sentinel API</h1><p>Future API calls would again require authentication or the need to log in again via the <i>login</i> service. This call logs out all access via the current IP address being used for access to the Sentinel device. </p></td><td align=center>&#10004</td><td align=center>&#10004</td></tr>
+<tr><td>
+/api/login
+</td><td><h1>Log into the Sentinel API</h1><p>This logs into the API service and removes the need for authentication on future API calls. This API allows you to authenticate against Sentinel for the IP address used to access Sentinel. Supplying authentication would not be required for future API calls as long as this login remains valid. The login would be stopped if Sentinel is rebooted, the login timeout expires or the <i>logout</i> service is called. If multiple devices or users may access the Sentinel from the same IP address then security should be considered before this option is used, and it may be better to authenticate each API call.</p></td><td align=center>&#10008</td><td align=center>&#10004</td></tr>
+<tr><td>
+<a href=/api/startmeasurement>/api/startmeasurement</a>
+</td><td><h1>Start a new measurement on Sentinel</h1><p>This starts a measurement for the current configuration and enabled channels. A measurement will be started for the currently set duration or continuous if continuous mode is configured If continuous mode is set the files will be stored on internal memory within the continuous folder as normal. If continuous mode is not set the measurement data will be stored a folder based on the start date and time as normal. No option is available to change the save path for measurements or to save to external memory locations. </p></td><td align=center>&#10004</td><td align=center>&#10004</td></tr>
+<tr><td>
+<a href=/api/stopmeasurement>/api/stopmeasurement</a>
+</td><td><h1>Stop current measurement on Sentinel</h1><p>This command will stop both regular and continuous mode measurements. </p></td><td align=center>&#10004</td><td align=center>&#10004</td></tr>
+<tr><td>
+<a href=/api/getstatus>/api/getstatus</a>
+</td><td><h1>Get device status</h1><p>This returns a JSON formatted string indicating the readiness to begin a measurement on Sentinel This indicates if installed modules would be ready to start a measurement and whether the configured timebase reference is ready for a measurement to be started.</p></td><td align=center>&#10004</td><td align=center>&#10004</td></tr>
+<tr><td>
+<a href=/api/getmeasurementstatus>/api/getmeasurementstatus</a>
+</td><td><h1>Get measurement status</h1><p>This call provides a JSON formatted result giving an indication of whether a measurement is currently active.</p></td><td align=center>&#10004</td><td align=center>&#10004</td></tr>
+<tr><td>
+<a href=/api/getchannellist>/api/getchannellist</a>
+</td><td><h1>Get installed channel list</h1><p>This service provides a JSON formatted list of measurement channels installed in the Sentinel. This shows a list of the channels installed in the unit. Passing the parameter <i>active</i> shows those channels that are enabled for measurement. </p></td><td align=center>&#10004</td><td align=center>&#10004</td></tr>
+<tr><td>
+<a href=/api/getchanneldatatypes>/api/getchanneldatatypes</a>
+</td><td><h1>Get channel data types</h1><p>This service provides a JSON formatted list of data types for each of the installed channels. This list shows what data types can be used with the <i>getdata</i> API call. </p></td><td align=center>&#10004</td><td align=center>&#10004</td></tr>
+<tr><td>
+/api/getdata
+</td><td><h1>Get measurement data</h1><p>This service returns a CSV list of measurement points for the specified channel and datatype. The list returned are those value for the specified parameters that have been measured since the last request. Specify <i>reset=true</i> on the request to begin data collection from the beginning of available data. The data returned is ordered as <i>[timestamp&nbsp;(UTC)],&nbsp;[measurement&nbsp;value]</i> </p></td><td align=center>&#10004</td><td align=center>&#10004</td></tr>
+<tr><td>
+/api/gnss
+</td><td><h1>Get GNSS Information</h1><p>Specify which subservice is required:<br><dl><dt><i>gnss/status</i></dt> <dd>This will return the current GNSS status.</dd></dl></p></td><td align=center>&#10004</td><td align=center>&#10004</td></tr>
+<tr><td>
+<a href=/api/getsettings>/api/getsettings</a>
+</td><td><h1>Get Sentinel settings</h1><p>This service provides a list of all settings in the current Sentinel configuration. The format used is the same as that used for saved presets using the Sentinel GUI. The file obtained with this command can be loaded into a Sentinel using either the <i>setsettings</i> API call or the Recall Settings option on the Sentinel GUI. </p></td><td align=center>&#10004</td><td align=center>&#10004</td></tr>
+<tr><td>
+/api/setsettings
+</td><td><h1>Set Sentinel settings</h1><p>Upload a new complete settings configuration to Sentinel. The file uploaded should be in the same format as obtained via <i>getsettings</i> It would also be possible to change the Sentinel configuration using this file and the Recall Settings menu option on the Sentinel GUI. </p></td><td align=center>&#10004</td><td align=center>&#10004</td></tr>
+<tr><td>
+/api/get
+</td><td><h1>Get settings values</h1><p>Obtain a plain text value or list of values for the specified setting or setting group.<br><dl><dt><i>get</i></dt> <dd>Returns a list of the available groups.</dd><dt><i>get/measure</i></dt> <dd>Would return a list all settings in the <i>measure</i> group.</dd><dt><i>get/measure/meas_time</i></dt> <dd>Would return only the meas_time setting.</dd></dl></p></td><td align=center>&#10004</td><td align=center>&#10004</td></tr>
+<tr><td>
+/api/set
+</td><td><h1>Set settings value</h1><p>Set a parameter within settings to the specified value. This uses the same names as used for the <i>get</i> service. The required value is passed using <i>?value=1234</i>. As an example, <i>api/set/measure/meas_time?value=600</i> would set the measurement duration to 600 seconds. It is recommended that where possible settings changes are made via the Sentinel GUI or by uploading complete configurations using the <i>setsettings</i> API call. </p></td><td align=center>&#10004</td><td align=center>&#10004</td></tr>
+<tr><td>
+<a href=/api/lockscreen>/api/lockscreen</a>
+</td><td><h1>Lock the Sentinel GUI</h1><p>This service can be used to lock the GUI and prevent accidental modifications taking place at the device whilst remote control is in operation. It is also possible to specify a password using the <i>password=1234</i> parameter option. When set this password would be required to unlock the Sentinel via the GUI. The password is not required when unlocking via the <i>unlockscreen</i> service. </p></td><td align=center>&#10004</td><td align=center>&#10004</td></tr>
+<tr><td>
+<a href=/api/unlockscreen>/api/unlockscreen</a>
+</td><td><h1>Unlock the Sentinel GUI</h1><p>This service unlocks the Sentinel GUI to allow local operation at the device. A password is not required for this service even if a password was set via the <i>lockscreen</i> API call.</p></td><td align=center>&#10004</td><td align=center>&#10004</td></tr>
+<tr><td>
+<a href=/api/getproblemreport>/api/getproblemreport</a>
+</td><td><h1>Download a problem report</h1><p>This service prepares a new problem report and downloads the file when available. The file once downloaded, can be provided to Calnex support where required. This will aid investigation of any current Sentinel device issues. </p></td><td align=center>&#10004</td><td align=center>&#10004</td></tr>
+<tr><td>
+<a href=/api/getscreenshot>/api/getscreenshot</a>
+</td><td><h1><p>Capture a screen shot<p></h1><p>This service performs a screen captures of the currently displayed Sentinel GUI. The capture will be downloaded as a PNG file. </p></td><td align=center>&#10004</td><td align=center>&#10004</td></tr>
+<tr><td>
+/api/instrument
+</td><td><h1>Get instrument information</h1><p>This service obtains a series of JSON formatted information about the Sentinel. At this time the only available information that can be obtained using service is:<br><dl><dt><i>instrument/information</i></dt> <dd>This will return the device type and serial number.</dd></dl></p></td><td align=center>&#10004</td><td align=center>&#10004</td></tr>
+<tr><td>
+<a href=/api/version>/api/version</a>
+</td><td><h1>Firmware version</h1><p>Obtain the version of the firmware installed on Sentinel. </p></td><td align=center>&#10004</td><td align=center>&#10004</td></tr>
+<tr><td>
+/api/updatefirmware
+</td><td><h1>Update Sentinel firmware</h1><p>This service updates the Sentinel with new firmware. Calnex provided Sentinel firmware can be sent via this command to update the Sentinel to a different firmware version. The tar files as provided by Calnex must be used. This API call returns when the firmware has been uploaded to Sentinel and not when it has been installed. The call will return the version of the uploaded software as a confirmation. It may take up to a further 30 minutes for the software update to complete depending on the installed modules.</p></td><td align=center>&#10004</td><td align=center>&#10004</td></tr>
+<tr><td>
+/api/reboot
+</td><td><h1>Reboot the Sentinel device</h1><p>This service reboots the Sentinel device, no prompt or interlock will be provided. <i>?action=reboot</i> must be included in the request to prevent accidental reboot by calling this API. No mechanism is available to stop this service once it has been called. </p></td><td align=center>&#10004</td><td align=center>&#10004</td></tr>
+<tr><td>
+/api/installcertificate
+</td><td><h1>Install HTTPS certificate</h1><p>Install a new certificate file for the API Interface in PEM format. This must be a combined certificate and key file. The API interface will be restarted after installing the certificate. </p></td><td align=center>&#10008</td><td align=center>&#10004</td></tr>
+<tr><td>
+/api/eventlog
+</td><td><h1></h1><p>Return the current event log in JSON format</p></td><td align=center>&#10004</td><td align=center>&#10004</td></tr>
+<tr><td>
+/api/cleardevice
+</td><td><h1>Clear device data</h1><p>This service clears all user information from the device. All user measurements, settings and log files will be deleted. This will also clear installed certificate files where present. <i>?action=cleardevice</i> must be included in the request to prevent accidental device erasure by calling this API. No mechanism is available to stop this service once it has been called. Data is not recoverable and any required data should be removed from the Sentinel before calling this API. </p></td><td align=center>&#10004</td><td align=center>&#10004</td></tr>
+</table>
+</div>
+</body>
+</html>

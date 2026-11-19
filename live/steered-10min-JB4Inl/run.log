@@ -1,0 +1,31 @@
+Error: nonzero bytes after transmitter reply terminator; is tx-spi running?
+Error: nonzero bytes after transmitter reply terminator; is tx-spi running?
+Traceback (most recent call last):
+  File "/Users/rsobti/Documents/masters-thesis/artifacts/esp32-sync-20261119-uHQkXm/steered-10min-JB4Inl/run.py", line 23, in <module>
+    for cmd in [('freq','2440'),('power','100'),('tone','1000000','511')]:tx(*cmd)
+                                                                          ^^^^^^^^
+  File "/Users/rsobti/Documents/masters-thesis/artifacts/esp32-sync-20261119-uHQkXm/steered-10min-JB4Inl/run.py", line 10, in tx
+    def tx(*args):return sp.check_output([b+'txctl','-p','/dev/cu.usbmodem12201',*args])
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/rsobti/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py", line 466, in check_output
+    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/rsobti/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['/Users/rsobti/Documents/academic/wcsng/esp_radar_s3_kumo/iqrx-host/target/release/txctl', '-p', '/dev/cu.usbmodem12201', 'freq', '2440']' returned non-zero exit status 1.
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/Users/rsobti/Documents/masters-thesis/artifacts/esp32-sync-20261119-uHQkXm/steered-10min-JB4Inl/run.py", line 48, in <module>
+    record('master-off.log',tx('off'))
+                            ^^^^^^^^^
+  File "/Users/rsobti/Documents/masters-thesis/artifacts/esp32-sync-20261119-uHQkXm/steered-10min-JB4Inl/run.py", line 10, in tx
+    def tx(*args):return sp.check_output([b+'txctl','-p','/dev/cu.usbmodem12201',*args])
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/rsobti/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py", line 466, in check_output
+    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/rsobti/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['/Users/rsobti/Documents/academic/wcsng/esp_radar_s3_kumo/iqrx-host/target/release/txctl', '-p', '/dev/cu.usbmodem12201', 'off']' returned non-zero exit status 1.

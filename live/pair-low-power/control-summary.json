@@ -1,0 +1,16 @@
+{
+  "qualified": true,
+  "criterion": "coherent window-center phase error below 10 degrees continuously for 10 seconds",
+  "phase_limit_deg": 10,
+  "required_continuous_seconds": 10,
+  "sample_rate_hz": 250000.0,
+  "coherent_locked_windows": 2269,
+  "coherent_locked_seconds": 45.38,
+  "longest_continuous_qualifying_seconds": 55.38,
+  "whole_run_tracked_center_phase_rms_deg": 2.479749580529315,
+  "tracked_center_phase_windows": 2769,
+  "raw_excursion_warning_windows": 304,
+  "starting_code": 0,
+  "restored_code": 0,
+  "restored_starting_code": true
+}

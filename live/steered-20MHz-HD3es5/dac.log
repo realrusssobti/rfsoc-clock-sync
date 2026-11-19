@@ -1,0 +1,6 @@
+[sudo] password for xilinx: Loading MTS overlay with external reference…
+CLKin0 selected; PLL1, PLL2 and PL clock locked.
+DAC0 {'Freq': 0.0, 'PhaseOffset': 0.0, 'EventSource': 2, 'CoarseMixFreq': 16, 'MixerMode': 4, 'FineMixerScale': 0, 'MixerType': 1} {'SamplingFreq': 4.0, 'AnalogDataPathStatus': 16, 'DigitalDataPathStatus': 17, 'DataPathClocksStatus': 1, 'IsFIFOFlagsEnabled': 3, 'IsFIFOFlagsAsserted': 0}
+programmed {'Freq': 19.99999999999602, 'PhaseOffset': 0.0, 'EventSource': 2, 'CoarseMixFreq': 0, 'MixerMode': 2, 'FineMixerScale': 1, 'MixerType': 2}
+DAC enabled
+DAC disabled

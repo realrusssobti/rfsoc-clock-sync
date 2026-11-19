@@ -1,0 +1,11 @@
+{
+  "pll_word": 3233109,
+  "dac_rate_hz": 40000000,
+  "samples": 16000,
+  "cycles": 404,
+  "carrier_hz": 2439999847.4121094,
+  "offset_hz": 1010000.0,
+  "pilot_hz": 2441009847.4121094,
+  "pilot_numerator": 1249797041875,
+  "pilot_denominator": 512
+}

@@ -1,0 +1,11 @@
+{
+  "primary_beat_hz": 20365.2556965665,
+  "shifted_beat_hz": 10365.159563976,
+  "primary_windows": 222,
+  "shifted_windows": 245,
+  "expected_change_hz": -10000.0,
+  "observed_change_hz": -10000.0961325905,
+  "error_hz": -0.09613259049910994,
+  "tolerance_hz": 100,
+  "passed": true
+}

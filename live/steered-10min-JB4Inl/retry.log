@@ -1,0 +1,4 @@
+Traceback (most recent call last):
+  File "/Users/rsobti/Documents/masters-thesis/artifacts/esp32-sync-20261119-uHQkXm/steered-10min-JB4Inl/run.py", line 3, in <module>
+    import numpy as np
+ModuleNotFoundError: No module named 'numpy'

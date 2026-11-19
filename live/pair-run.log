@@ -1,0 +1,23 @@
+Running load-rx
+loaded 3 segments, 139324 bytes in 0.62 s (226 kB/s); running at 0x40378744
+Running load-tx
+loaded 3 segments, 145908 bytes in 0.62 s (234 kB/s); running at 0x403786b0
+Running tx-initial-off
+ok 2441 MHz, power 60, 40 MS/s, 16000 samples, 0 passes
+Running tx-rate
+ok 2441 MHz, power 60, 40 MS/s, 16000 samples, 0 passes
+Running tx-initial-tone
+ok 2441 MHz, power 60, 40 MS/s, 16000 samples, 0 passes
+Running tx-power
+ok 2441 MHz, power 40, 40 MS/s, 16000 samples, 0 passes
+Running tx-frequency
+ok 2440 MHz, power 40, 40 MS/s, 16000 samples, 0 passes
+Running tx-tone
+ok 2440 MHz, power 40, 40 MS/s, 16000 samples, 0 passes
+Running clockinfo-primary
+pll 3233109 dac 40000000 n 16000 k 400
+Running monitor-primary
+Restored starting DFC 0 and stopped forwarding
+Error: no valid pilot windows; inspect REJECT and receiver status in CSV
+Stage monitor-primary failed (exit 1).
+TX disabled. Logs: /Users/rsobti/Documents/masters-thesis/artifacts/esp32-sync-20261119-uHQkXm/pair

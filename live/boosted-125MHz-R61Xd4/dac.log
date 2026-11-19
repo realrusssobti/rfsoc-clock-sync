@@ -1,0 +1,7 @@
+[sudo] password for xilinx: Loading MTS overlay with external reference…
+CLKin0 selected; PLL1, PLL2 and PL clock locked.
+DAC0 {'Freq': 0.0, 'PhaseOffset': 0.0, 'EventSource': 2, 'CoarseMixFreq': 16, 'MixerMode': 4, 'FineMixerScale': 0, 'MixerType': 1} {'SamplingFreq': 4.0, 'AnalogDataPathStatus': 16, 'DigitalDataPathStatus': 17, 'DataPathClocksStatus': 1, 'IsFIFOFlagsEnabled': 3, 'IsFIFOFlagsAsserted': 0}
+Starting DAC current 20037
+Boosted DAC current 40468
+DAC enabled
+DAC disabled
