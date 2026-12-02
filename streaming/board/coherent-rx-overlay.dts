@@ -1,0 +1,30 @@
+/dts-v1/;
+/plugin/;
+/* Single driver owns both CSR and SG DMA. Do not add an xlnx,axi-dma node
+ * at 0x80070000: that would give generic xilinx_dma a second owner. */
+/ {
+    fragment@0 {
+        target = <&amba_pl>;
+        __overlay__ {
+            #address-cells = <2>;
+            #size-cells = <2>;
+            /* Nominal rate of reference-derived MTS MMCM clk_out3.
+             * Clock programming/lock validation is owned by bring-up. */
+            crx_fabric_clock: crx-fabric-clock {
+                compatible = "fixed-clock";
+                #clock-cells = <0>;
+                clock-frequency = <100000000>;
+            };
+            coherent_rx@80060000 {
+                compatible = "wcsng,coherent-rx-1";
+                reg = <0x0 0x80060000 0x0 0x10000>,
+                      <0x0 0x80070000 0x0 0x10000>;
+                reg-names = "csr", "dma";
+                interrupts = <0 93 4>;
+                interrupt-parent = <&gic>;
+                clocks = <&zynqmp_clk 71>, <&crx_fabric_clock>;
+                clock-names = "axil", "fabric";
+            };
+        };
+    };
+};

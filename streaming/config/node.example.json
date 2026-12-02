@@ -1,0 +1,12 @@
+{
+  "node_id": 1,
+  "clock_source": "esp32_disciplined_20mhz",
+  "clock_module_id": "set-to-ESP32-slave-identity",
+  "rf_center_hz": 250000000,
+  "nco_frequency_mhz": -250.0,
+  "nyquist_zone": 1,
+  "channel_labels": ["ADC_tile0_block0", "ADC_tile2_block0"],
+  "analog_paths": ["document input cable and downconverter", "document input cable and downconverter"],
+  "pilot_description": "common broadband calibration waveform visible at all RFSoCs",
+  "adc_target_latency": -1
+}

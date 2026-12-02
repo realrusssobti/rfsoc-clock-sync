@@ -1,0 +1,16 @@
+build/
+.venv/
+*.egg-info/
+*.dSYM/
+*.pyc
+__pycache__/
+*.crx
+*.ci16
+*.dtbo
+*.ko
+*.o
+*.mod
+*.mod.c
+*.cmd
+Module.symvers
+modules.order

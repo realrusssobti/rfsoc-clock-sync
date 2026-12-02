@@ -2,6 +2,10 @@
 
 [Start with the external-clock and multi-tile synchronization notebook](rfsoc-external-20MHz/all-in-one/START-HERE-External-Clock-MTS.ipynb). The [bring-up plan](option-a-bring-up-plan.md) and [clocking options](rfsoc-synchronization-options.md) describe the hardware setup.
 
+[Continuous distributed RX implementation](streaming/README.md): FPGA capture,
+Linux DMA/offload, host recording and cross-RFSoC pilot calibration. Locally
+tested source; Vivado build and hardware validation are still required.
+
 ## November 19 RFSoC and Sentinel experiments
 
 The master ESP32 transmitted a continuous pilot near 2.441 GHz. Its 20 MHz oscillator fed Sentinel C. The slave ESP32 supplied the external reference for the RFSoC, whose DAC_B fed Sentinel D. D was measured relative to C at 33 ms intervals. Both inputs used 75 Ω termination.
