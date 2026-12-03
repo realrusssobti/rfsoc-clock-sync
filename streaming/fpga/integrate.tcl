@@ -21,14 +21,24 @@ foreach tile {0 2} {
     lappend rfprops CONFIG.ADC_Mixer_Type${tile}0 2
 }
 set_property -dict $rfprops $rf
+# RFDC customization clears MTS when the datapath rate/format changes.
+# Restore it after those changes, and fail rather than building without SYSREF.
+set_property -dict [list CONFIG.ADC0_Multi_Tile_Sync true CONFIG.ADC2_Multi_Tile_Sync true] $rf
+foreach tile {0 2} {
+    if {![get_property CONFIG.ADC${tile}_Multi_Tile_Sync $rf]} {
+        error "RFDC ADC tile $tile MTS was not retained"
+    }
+}
+if {[llength [get_bd_pins -quiet $rf/user_sysref_adc]] != 1} {
+    error "RFDC ADC SYSREF input is unavailable"
+}
 # Add 100 MHz from the same MTS MMCM; leave DAC 500 MHz and PS paths intact.
 set_property -dict [list CONFIG.CLKOUT3_USED true CONFIG.CLKOUT3_REQUESTED_OUT_FREQ 100.000 CONFIG.NUM_OUT_CLKS 3] [get_bd_cells clocktreeMTS/MTSclkwiz]
 current_bd_instance clocktreeMTS
-create_bd_pin -dir O -type clk -freq_hz 100000000 clkRX
+create_bd_pin -dir O -type clk clkRX
 create_bd_pin -dir O -type rst rx_aresetn
 create_bd_pin -dir O UserSYSREF_RX
 create_bd_cell -type ip -vlnv xilinx.com:ip:proc_sys_reset:5.0 RXreset
-set_property CONFIG.C_EXT_RESET_HIGH 0 [get_bd_cells RXreset]
 connect_bd_net [get_bd_pins MTSclkwiz/clk_out3] [get_bd_pins clkRX] [get_bd_pins RXreset/slowest_sync_clk]
 connect_bd_net [get_bd_pins MTSclkwiz/locked] [get_bd_pins RXreset/dcm_locked]
 connect_bd_net [get_bd_pins s_axi_aresetn] [get_bd_pins RXreset/ext_reset_in]
@@ -48,6 +58,13 @@ crx_rewire usp_rf_data_converter_1/user_sysref_adc clocktreeMTS/UserSYSREF_RX
 # Preserve old memories/PL-DDR as inert diagnostics, not part of streaming.
 foreach cap {hier_adc0_cap hier_adc1_cap hier_adc2_cap} {
     crx_rewire $cap/aclk clocktreeMTS/clkRX
+    # Only the ingress side changes clock; snapshot memory/AXI retain theirs.
+    current_bd_instance $cap
+    create_bd_pin -dir I -type rst rx_aresetn
+    crx_rewire axis_clock_converter_0/s_axis_aresetn rx_aresetn
+    crx_rewire axis_dwidth_converter_0/aresetn rx_aresetn
+    current_bd_instance /
+    connect_bd_net [get_bd_pins clocktreeMTS/rx_aresetn] [get_bd_pins $cap/rx_aresetn]
     set_property CONFIG.S_TDATA_NUM_BYTES 2 [get_bd_cells $cap/axis_dwidth_converter_0]
 }
 crx_rewire deepCapture/s_axis_aclk clocktreeMTS/clkRX
@@ -72,18 +89,16 @@ create_bd_cell -type ip -vlnv xilinx.com:ip:axi_dma:7.1 coherent_rx_dma
 set_property -dict [list CONFIG.c_include_mm2s 0 CONFIG.c_include_s2mm 1 CONFIG.c_include_sg 1 \
     CONFIG.c_addr_width 40 CONFIG.c_m_axi_s2mm_data_width 64 CONFIG.c_s_axis_s2mm_tdata_width 64 \
     CONFIG.c_sg_length_width 26 CONFIG.c_sg_include_stscntrl_strm 0 CONFIG.c_s2mm_burst_size 16 \
-    CONFIG.c_prmry_is_aclk_async 1] [get_bd_cells coherent_rx_dma]
+    ] [get_bd_cells coherent_rx_dma]
 connect_bd_intf_net [get_bd_intf_pins control_interconnect/M07_AXI] [get_bd_intf_pins coherent_rx_0/S_AXI]
 connect_bd_intf_net [get_bd_intf_pins control_interconnect/M08_AXI] [get_bd_intf_pins coherent_rx_dma/S_AXI_LITE]
-foreach pin {control_interconnect/M07_ACLK coherent_rx_dma/m_axi_s2mm_aclk coherent_rx_dma/m_axi_sg_aclk} {
+foreach pin {control_interconnect/M07_ACLK control_interconnect/M08_ACLK coherent_rx_dma/s_axi_lite_aclk coherent_rx_dma/m_axi_s2mm_aclk coherent_rx_dma/m_axi_sg_aclk} {
     connect_bd_net [get_bd_pins clocktreeMTS/clkRX] [get_bd_pins $pin]
 }
-connect_bd_net [get_bd_pins clocktreeMTS/rx_aresetn] [get_bd_pins control_interconnect/M07_ARESETN]
-foreach pin {control_interconnect/M08_ACLK coherent_rx_dma/s_axi_lite_aclk} {
-    connect_bd_net [get_bd_pins zynq_ultra_ps_e_0/pl_clk0] [get_bd_pins $pin]
-}
-foreach pin {control_interconnect/M08_ARESETN coherent_rx_dma/axi_resetn} {
-    connect_bd_net [get_bd_pins clocktreeMTS/s_axi_aresetn] [get_bd_pins $pin]
+# Keep every DMA clock/reset in the RX domain. The control interconnect
+# performs the PS-to-RX AXI-Lite crossing on both M07 and M08.
+foreach pin {control_interconnect/M07_ARESETN control_interconnect/M08_ARESETN coherent_rx_dma/axi_resetn} {
+    connect_bd_net [get_bd_pins clocktreeMTS/rx_aresetn] [get_bd_pins $pin]
 }
 connect_bd_intf_net [get_bd_intf_pins coherent_rx_0/M_AXIS] [get_bd_intf_pins coherent_rx_dma/S_AXIS_S2MM]
 # Non-coherent PS DDR path. Linux DMA API owns allocation/cache maintenance.
@@ -108,4 +123,15 @@ validate_bd_design
 foreach port {m00_axis m01_axis m20_axis m21_axis} {
     set nbytes [get_property CONFIG.TDATA_NUM_BYTES [get_bd_intf_pins usp_rf_data_converter_1/$port]]
     if {$nbytes != 2} {error "RFDC $port is $nbytes bytes; expected one 16-bit sample. Do not truncate."}
+}
+# These are propagated read-only parameters in Vivado 2022.1. Verify the
+# clock/reset connections inferred the required values instead of forcing them.
+if {[get_property CONFIG.FREQ_HZ [get_bd_pins clocktreeMTS/MTSclkwiz/clk_out3]] != 100000000} {
+    error "RX clock must be 100 MHz"
+}
+if {[get_property CONFIG.C_EXT_RESET_HIGH [get_bd_cells clocktreeMTS/RXreset]] != 0} {
+    error "RX reset controller must accept active-low external reset"
+}
+if {[get_property CONFIG.c_prmry_is_aclk_async [get_bd_cells coherent_rx_dma]] != 0} {
+    error "Streaming DMA clocks must share the RX domain"
 }

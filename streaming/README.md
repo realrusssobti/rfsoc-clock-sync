@@ -7,9 +7,10 @@ alignment and phase calibration on the host. The original finite-capture
 notebook and archived measurements are unchanged.
 
 **Status: locally tested source implementation; no Vivado-built bitstream or
-hardware-validated distributed recording yet.** The next required environment
-is licensed Vivado with RFSoC4x2 board files. A successful simulation or software
-calibration does not establish RF performance on the boards.
+hardware-validated distributed recording yet.** Vivado 2022.1 block-design
+validation and IP generation now pass; synthesis is running in an x86-64 Ubuntu
+container on the Mac. A successful simulation or software calibration does not
+establish RF performance on the boards.
 
 ## Implemented profile
 
@@ -80,8 +81,10 @@ make -C streaming/fpga build UPSTREAM=/absolute/path/to/RFSoC-MTS
 The build must pass IP/block-design validation, implementation and timing before
 its `coherent_rx.bit`, `.hwh`, and `.xsa` are usable. Review SYSREF capture and
 CDC constraints, generated RFDC stream widths, address map and interrupt wiring.
-Vivado-specific configuration has not been executed here; do not treat Tcl
-syntax checks as synthesis validation. No deployable firmware image is included.
+Vivado 2022.1 has validated the integrated block design and generated IP outputs.
+The UCSD license server has granted synthesis for the target device. Full
+implementation, timing closure, and hardware validation remain pending; no
+deployable firmware image is included.
 
 ## Board preparation and recording
 

@@ -71,6 +71,6 @@ Fixed addresses and interrupt for board software:
 | PS memory port | S_AXI_HP0_FPD, non-coherent PS DDR |
 | IRQ | PS PL interrupt 0 bit 4, GIC SPI 93 |
 | DMA main/SG clock | MTS MMCM output 3, nominal 100 MHz |
-| DMA AXI-Lite clock | PS PL0, nominal 100 MHz |
+| DMA AXI-Lite clock | RX 100 MHz; control interconnect bridges from PS PL0 |
 
 DMA ownership is exclusively the supplied board driver, not a concurrently bound `xilinx_dma` driver. Do not describe PS DDR as coherent: the Linux DMA allocation/ownership API provides the required memory semantics.

@@ -16,6 +16,11 @@ set argv {}
 source [file join $origin_dir_loc mts.tcl]
 open_bd_design [get_files mts.bd]
 add_files -norecurse [glob [file join $crx_dir rtl *.sv]]
+# Vivado 2022.1 module references require a Verilog top. These two modules
+# use Verilog-2001 syntax; their processing submodules remain SystemVerilog.
+foreach top {coherent_rx crx_idle_axis} {
+    set_property FILE_TYPE Verilog [get_files [file join $crx_dir rtl ${top}.sv]]
+}
 update_compile_order -fileset sources_1
 source [file join $crx_dir integrate.tcl]
 add_files -fileset constrs_1 -norecurse [file join $crx_dir coherent_rx.xdc]
