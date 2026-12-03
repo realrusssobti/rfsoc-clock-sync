@@ -6,11 +6,12 @@ references. Local MTS is followed by continuous receive, with common-pilot
 alignment and phase calibration on the host. The original finite-capture
 notebook and archived measurements are unchanged.
 
-**Status: locally tested source implementation; no Vivado-built bitstream or
-hardware-validated distributed recording yet.** Vivado 2022.1 block-design
-validation and IP generation now pass; synthesis is running in an x86-64 Ubuntu
-container on the Mac. A successful simulation or software calibration does not
-establish RF performance on the boards.
+**Status: Vivado 2022.1 build completed locally on 2026-12-03; hardware
+validation remains pending.** Routed setup slack is +0.114 ns, hold slack
++0.010 ns, with no failing timing endpoints or unconstrained internal endpoints.
+The bus-skew report has no violations. BIT/HWH/XSA artifacts are in the local
+ignored `fpga/build/attempt6/` directory; binaries are not committed.
+This does not establish continuous capture or cross-board RF coherence.
 
 ## Implemented profile
 
@@ -81,10 +82,10 @@ make -C streaming/fpga build UPSTREAM=/absolute/path/to/RFSoC-MTS
 The build must pass IP/block-design validation, implementation and timing before
 its `coherent_rx.bit`, `.hwh`, and `.xsa` are usable. Review SYSREF capture and
 CDC constraints, generated RFDC stream widths, address map and interrupt wiring.
-Vivado 2022.1 has validated the integrated block design and generated IP outputs.
-The UCSD license server has granted synthesis for the target device. Full
-implementation, timing closure, and hardware validation remain pending; no
-deployable firmware image is included.
+Vivado 2022.1 completed validation, synthesis, implementation and bitstream
+export. Routed DRC has no errors (15 warnings). The upstream system-monitor
+analog-pin property warnings remain; on-board MTS, continuous capture and
+cross-board pilot validation are still required.
 
 ## Board preparation and recording
 

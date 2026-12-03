@@ -14,6 +14,7 @@ set user_project_name mts
 set argc 0
 set argv {}
 source [file join $origin_dir_loc mts.tcl]
+source [file join $crx_dir repair_constraints.tcl]
 open_bd_design [get_files mts.bd]
 add_files -norecurse [glob [file join $crx_dir rtl *.sv]]
 # Vivado 2022.1 module references require a Verilog top. These two modules

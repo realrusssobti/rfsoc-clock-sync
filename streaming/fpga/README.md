@@ -1,12 +1,19 @@
 # Continuous RFSoC RX FPGA image
 
-Source implementation for **RFSoC4x2 / ZU48DR**. RTL simulations and Verilator lint run locally. **Vivado elaboration, synthesis, routing, timing, IP settings and on-board operation have not been validated. No bitstream is supplied.** The build recipe stops on Vivado errors or timing failure rather than claiming a successful image.
+Implementation for **RFSoC4x2 / ZU48DR**, built with Vivado 2022.1 on
+2026-12-03. Routed timing passes (+0.114 ns setup, +0.010 ns hold), with no
+bus-skew violations. Local BIT/HWH/XSA outputs are under `build/attempt6/`.
+On-board operation and distributed coherence have not yet been demonstrated.
+
+`repair_constraints.tcl` makes a project-local copy of the pinned upstream XDC,
+fixes the SYSREF clock name (`PL_CLK_clk` to `PL_CLK`) and removes a stale
+external-reset exception. The upstream checkout is unchanged.
 
 ## Datapath
 
 Two physical ADC inputs, `vin0_01` and `vin2_01`, use 4 GS/s RFDC fine mixers with real-to-complex output and /40 decimation. RFDC outputs separate I/Q streams: `(m00,m01)` and `(m20,m21)`, each one 16-bit word at 100 MHz. Connector labels must be verified from the actual board schematic/bench; upstream notebook labels are inconsistent. Configure RFDC blocks `(0,0)` and `(2,0)` in software.
 
-The new `clocktreeMTS/MTSclkwiz` third output supplies 100 MHz derived from the same reference as the converters. Existing 500/250 MHz outputs and DAC paths are retained. A separate SYSREF synchronizer captures PL SYSREF for the ADC's new 100 MHz domain. All new custom RTL uses this one clock; the AXI control interconnect handles PS/CSR clock crossing. DMA's AXI-Lite control clock remains PS PL0; its SG and S2MM clocks are the reference-derived 100 MHz. The IP's asynchronous-primary-clock option is enabled.
+The new `clocktreeMTS/MTSclkwiz` third output supplies 100 MHz derived from the same reference as the converters. Existing 500/250 MHz outputs and DAC paths are retained. A separate SYSREF synchronizer captures PL SYSREF for the ADC's new 100 MHz domain. All new custom RTL uses this one clock; the AXI control interconnect handles PS/CSR clock crossing. DMA AXI-Lite, SG and S2MM clocks all use the reference-derived 100 MHz. The control interconnect crosses from PS PL0; the DMA asynchronous-primary-clock option is disabled.
 
 Four identical CIC lanes decimate by 20, emitting two complex samples at 5 MS/s. A 16,384-sample-vector FIFO stores up to four frames. The framer emits complete 4096-vector blocks, with the shared 64-byte CRX header, over 64-bit AXI Stream to S2MM DMA and PS DDR. The DMA payload is 32,832 bytes including the header. No filter, NCO, counter or MTS reset occurs at frame boundaries. The legacy snapshot memories and PL DDR remain in the reference design for bring-up compatibility but are not part of this streaming path; the two reassigned I-stream snapshot sinks are explicitly inert.
 
