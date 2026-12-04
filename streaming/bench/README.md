@@ -84,3 +84,21 @@ PYTHONPATH=streaming/host python3 streaming/bench/test_analyze_burst.py
 This creates independent equal-noise receivers with known delay/CFO and checks
 that the complete measurement pipeline recovers approximately 3.01 dB, using
 held-out blocks and TX-off noise rather than assuming the expected answer.
+
+## Deliberate host-stall recovery
+
+Use only firmware with idempotent STOP handling and the matching guarded driver.
+The original image could hang a board when fault cleanup issued STOP after the
+hardware had already stopped. Keep the transmitter off for this digital test.
+
+```sh
+python3 streaming/bench/stall_recorder.py stalled.crx --port 9000
+```
+
+Connect the board controller with `--test-pattern --channel 1 --frames 40000`.
+The recorder pauses reads for three seconds after receiving 1 MiB, then drains
+the connection to EOF. Expect a nonzero sender exit and ABORT or an incomplete
+recording, never a successful END. Save sender/kernel logs and check that SSH
+remains responsive with the same boot ID. Then run an ordinary clean pattern
+capture to verify recovery without rebooting. Repeat for each board. A recorder
+exit of zero only means the fault injector ran; it does not establish recovery.
