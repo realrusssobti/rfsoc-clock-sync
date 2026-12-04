@@ -1,0 +1,31 @@
+{
+  "geometry": {
+    "spacing_m": 2,
+    "known_bearing_deg": 0,
+    "known_range_m": 2.5,
+    "eyeballed": true
+  },
+  "runs": {
+    "915": {
+      "observations": 30,
+      "observed_span_s": 7.758748292922974,
+      "coherence_median": 0.9985417021466952,
+      "nearest_broadside_min_deg": 0.11277216958999113,
+      "nearest_broadside_max_deg": 0.28620389897750675,
+      "candidate_counts": [
+        26
+      ]
+    },
+    "2400": {
+      "observations": 30,
+      "observed_span_s": 7.7306060791015625,
+      "coherence_median": 0.9499595538043228,
+      "nearest_broadside_min_deg": -0.07186012990477521,
+      "nearest_broadside_max_deg": -0.005112860102446872,
+      "candidate_counts": [
+        64,
+        66
+      ]
+    }
+  }
+}

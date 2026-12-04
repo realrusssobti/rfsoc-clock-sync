@@ -1,0 +1,3 @@
+{"uri": "usb:0.11.5", "lo_hz": 915000000, "sample_rate_hz": 2500000, "gain_db": 0.0, "seconds": 8.0, "transmit": true, "amplitude_scale": 4}
+TX started
+TX stopped; LO powerdown=1

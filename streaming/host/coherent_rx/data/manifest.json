@@ -1,0 +1,17 @@
+{
+  "sample_rate_hz": 2500000,
+  "lo_hz": 915000000,
+  "samples": 1048576,
+  "repeat_period_s": 0.4194304,
+  "occupied_baseband_hz": [
+    -400000,
+    400000
+  ],
+  "dc_notch_hz": 20000,
+  "peak_component": 8191,
+  "seed": 915,
+  "sha256": "6d1ec673c39e5f9a746ae0b6859676f9e8846f177da6cc95a603a476c93cea36",
+  "format": "interleaved little-endian signed int16 I,Q",
+  "status": "generated offline; not transmitted",
+  "calibration_note": "Use windows and delay search shorter than the 0.4194304 s repetition period; do not infer absolute epoch from periodic pilot."
+}

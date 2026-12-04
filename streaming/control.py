@@ -365,6 +365,7 @@ def main():
         parser.error("Choose a fresh manifest path for this epoch")
     overlay, csr, monitor, manifest = prepare(args)
     process = None
+    clean_exit = False
     health_parent, health_child = socket.socketpair()
     log = Path(args.manifest).with_suffix(".health.jsonl")
     try:
@@ -406,10 +407,15 @@ def main():
                 time.sleep(0.1)
         if process.returncode:
             raise RuntimeError(f"Sender failed with status {process.returncode}")
+        clean_exit = True
     finally:
+        if not clean_exit:
+            # CANCEL can reset DMA before the FPGA finishes a pending STOP.
+            # Invalidate this owned epoch even when the sender already exited,
+            # so blocked AXIS drainage cannot leave RUNNING set indefinitely.
+            csr.write(0x40, 1)
         if process is not None and process.poll() is None:
             # Interrupted/watchdog-failed runs must not acquire a successful END.
-            csr.write(0x40, 1)
             process.send_signal(signal.SIGTERM)
             try:
                 process.wait(timeout=3)

@@ -11,9 +11,14 @@ dependencies = []
 
 [project.optional-dependencies]
 analysis = ["numpy>=1.24", "scipy>=1.10"]
+live = ["numpy>=1.24", "scipy>=1.10", "pexpect>=4.9"]
 
 [project.scripts]
 coherent-rx = "coherent_rx.cli:main"
+coherent-emitter-map = "coherent_rx.emitter_server:main"
+
+[tool.setuptools.package-data]
+coherent_rx = ["web/*.html", "web/*.css", "web/*.js", "data/*.json", "data/*.iq16"]
 
 [tool.setuptools.packages.find]
 where = ["."]
