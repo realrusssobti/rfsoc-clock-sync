@@ -23,7 +23,7 @@ def frame(sequence, *, sample=None, flags=1, node=12):
 
 
 class SenderTest(unittest.TestCase):
-    def run_sender(self, data, *, frames=3, manifest=None, extra=(), receive=True, health=None):
+    def run_sender(self, data, *, frames=3, manifest=None, extra=(), receive=True, health=None, wire_manifest=None):
         with tempfile.TemporaryDirectory() as directory:
             directory = Path(directory)
             (directory/'manifest.json').write_text(json.dumps(MANIFEST) if manifest is None else manifest)
@@ -50,6 +50,9 @@ class SenderTest(unittest.TestCase):
             command = [str(ROOT/'crx-send'), '--manifest', str(directory/'manifest.json'),
                        '--connect', f'127.0.0.1:{listener.getsockname()[1]}',
                        '--mock', str(directory/'frames.bin'), '--frames', str(frames), *extra]
+            if wire_manifest is not None:
+                (directory/'wire.json').write_text(json.dumps(wire_manifest))
+                command += ['--wire-manifest', str(directory/'wire.json')]
             health_parent = health_child = None
             if health is not None:
                 health_parent, health_child = socket.socketpair()
@@ -77,6 +80,27 @@ class SenderTest(unittest.TestCase):
         self.assertEqual(json.loads(data[8:8+length]), MANIFEST)
         return data[8+length:]
 
+    def test_wire_manifest_identity_changes_rejected_before_connect(self):
+        for change in ({'epoch_id': 1}, {'config_id': 1}, {'node_id': 1},
+                       {'channel_mask': 3}, {'channel_mask': 4}, {'sample_rate_num': 2500000}):
+            with self.subTest(change=change):
+                wire = dict(MANIFEST, channel_mask=2)
+                wire.update(change)
+                result, data = self.run_sender(frame(0), frames=1, wire_manifest=wire, receive=False)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertFalse(data)
+
+    def test_selected_channel_still_rejects_source_fault_and_wrong_mask(self):
+        for raw in (frame(0, flags=5), frame(0)[:44]+struct.pack('<I', 2)+frame(0)[48:]):
+            result, data = self.run_sender(raw, frames=1, wire_manifest=dict(MANIFEST, channel_mask=2))
+            self.assertNotEqual(result.returncode, 0)
+            length = struct.unpack_from('<I', data, 4)[0]
+            wire = data[8+length:]
+            self.assertEqual(len(wire), 64)
+            terminal = HEADER.unpack(wire)
+            self.assertTrue(terminal[4] & 128)
+            self.assertEqual(terminal[9], 2)
+
     def test_complete_exact_payload_and_u64_epoch(self):
         frames = b''.join(frame(i) for i in range(3))
         result, data = self.run_sender(frames)
@@ -94,6 +118,15 @@ class SenderTest(unittest.TestCase):
         result, data = self.run_sender(frames, health=b'0')
         self.assertNotEqual(result.returncode, 0)
         self.assertTrue(HEADER.unpack(self.decode(data)[-64:])[4] & 128)
+
+    def test_selected_channel_health_rejection_uses_selected_abort_header(self):
+        result, data = self.run_sender(frame(0), frames=1, health=b'0',
+                                       wire_manifest=dict(MANIFEST, channel_mask=2))
+        self.assertNotEqual(result.returncode, 0)
+        terminal = HEADER.unpack(data[-64:])
+        self.assertEqual(terminal[4], 193)
+        self.assertEqual(terminal[9], 2)
+        self.assertEqual(terminal[6:9], (1, 4096, 0))
 
     def test_final_health_approval_allows_end(self):
         frames = b''.join(frame(i) for i in range(3))

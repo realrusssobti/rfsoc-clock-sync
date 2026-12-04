@@ -149,7 +149,7 @@ static int value(struct json *j, int depth) {
     }
     return 0;
 }
-static char *read_manifest(const char *path, size_t *size, struct config *cfg) {
+static char *read_manifest(const char *path, size_t *size, struct config *cfg, bool wire) {
     FILE *f=fopen(path,"rb"); if(!f)return NULL;
     char *data=malloc(MAX_MANIFEST+1); if(!data){fclose(f);return NULL;}
     *size=fread(data,1,MAX_MANIFEST+1,f);
@@ -159,7 +159,7 @@ static char *read_manifest(const char *path, size_t *size, struct config *cfg) {
     whitespace(&j);
     if(j.p==j.end || *j.p!='{' || value(&j,0))goto invalid;
     whitespace(&j);
-    if(j.p!=j.end || cfg->seen!=0xfff || cfg->rate_num!=5000000 || cfg->rate_den!=1 || cfg->channels!=3 || cfg->samples!=4096)goto invalid;
+    if(j.p!=j.end || cfg->seen!=0xfff || cfg->rate_num!=5000000 || cfg->rate_den!=1 || (!wire && cfg->channels!=3) || (wire && cfg->channels!=1 && cfg->channels!=2) || cfg->samples!=4096)goto invalid;
     return data;
 invalid: free(data);errno=EINVAL;return NULL;
 }
@@ -260,7 +260,7 @@ static int next_frame(struct context *ctx,unsigned char *buffer) {
     }
 }
 static void usage(const char *exe) {
-    fprintf(stderr,"Usage: %s --manifest FILE --connect HOST:PORT [--device /dev/coherent_rx] [--frames N] [--timeout-ms 1000] [--test-pattern]\n       %s --manifest FILE --connect HOST:PORT --mock RAW_FRAMES --frames N\n",exe,exe);
+    fprintf(stderr,"Usage: %s --manifest FILE --connect HOST:PORT [--device /dev/coherent_rx] [--frames N] [--timeout-ms 1000] [--test-pattern] [--wire-manifest FILE]\n       %s --manifest FILE --connect HOST:PORT --mock RAW_FRAMES --frames N\n",exe,exe);
 }
 /* Acquisition is already stopped/drained here. Ask the clock supervisor to
  * sample sticky lock status one final time before publishing a successful END.
@@ -278,7 +278,7 @@ static int final_health(int fd, int timeout_ms) {
     errno=ETIMEDOUT;return -1;
 }
 int main(int argc,char **argv) {
-    const char *manifest_path=NULL,*endpoint=NULL,*device_path="/dev/coherent_rx";
+    const char *manifest_path=NULL,*wire_manifest_path=NULL,*endpoint=NULL,*device_path="/dev/coherent_rx";
     uint64_t limit=0;uint32_t mode=0;int health_fd=-1;
     struct context ctx={-1,-1,1000,false,true};
     for(int i=1;i<argc;i++) {
@@ -286,6 +286,7 @@ int main(int argc,char **argv) {
         if(i+1>=argc){usage(argv[0]);return 2;}
         const char *option=argv[i],*arg=argv[++i];
         if(!strcmp(option,"--manifest"))manifest_path=arg;
+        else if(!strcmp(option,"--wire-manifest"))wire_manifest_path=arg;
         else if(!strcmp(option,"--connect"))endpoint=arg;
         else if(!strcmp(option,"--device"))device_path=arg;
         else if(!strcmp(option,"--mock")){device_path=arg;ctx.mock=true;}
@@ -300,8 +301,20 @@ int main(int argc,char **argv) {
     }
     signal(SIGPIPE,SIG_IGN);signal(SIGINT,on_signal);signal(SIGTERM,on_signal);
     struct config cfg={0};size_t manifest_size;
-    char *manifest=read_manifest(manifest_path,&manifest_size,&cfg);
+    char *manifest=read_manifest(manifest_path,&manifest_size,&cfg,false);
     if(!manifest){perror("manifest");return 1;}
+    struct config wire_cfg=cfg;
+    if(wire_manifest_path) {
+        struct config selected={0};size_t wire_size;
+        char *wire_manifest=read_manifest(wire_manifest_path,&wire_size,&selected,true);
+        if(!wire_manifest || selected.node!=cfg.node || selected.config!=cfg.config ||
+           selected.epoch!=cfg.epoch || selected.rate_num!=cfg.rate_num ||
+           selected.rate_den!=cfg.rate_den || selected.samples!=cfg.samples) {
+            fprintf(stderr,"wire manifest must select one source channel without changing capture identity\n");
+            free(wire_manifest);free(manifest);return 1;
+        }
+        free(manifest);manifest=wire_manifest;manifest_size=wire_size;wire_cfg=selected;
+    }
     ctx.device=open(device_path,O_RDONLY|O_NONBLOCK);
     if(ctx.device<0){perror("capture device");free(manifest);return 1;}
     struct crx_status status;
@@ -341,7 +354,18 @@ int main(int argc,char **argv) {
             fprintf(stderr,"invalid/discontinuous DMA frame at sequence %"PRIu64"\n",sequence);failed=true;break;
         }
         stream_flags=flags;
-        if(send_bytes(&ctx,buffer,CRX_FRAME_BYTES,true)){perror("stream transmission");failed=true;break;}
+        size_t wire_bytes=CRX_FRAME_BYTES;
+        if(wire_cfg.channels!=cfg.channels) {
+            /* Validate the complete original DMA frame first. Compact only the
+             * selected I/Q lane; no decimation or sample-index change occurs. */
+            unsigned channel=wire_cfg.channels==2 ? 1U:0U;
+            for(unsigned i=0;i<cfg.samples;i++)
+                memmove(buffer+64+i*4,buffer+64+i*8+channel*4,4);
+            put32(buffer+44,wire_cfg.channels);
+            put32(buffer+56,cfg.samples*4);
+            wire_bytes=64+cfg.samples*4;
+        }
+        if(send_bytes(&ctx,buffer,wire_bytes,true)){perror("stream transmission");failed=true;break;}
         sequence++;sample+=cfg.samples;
         if(limit&&sequence>=limit&&!stopping) {
             stopping=true;
@@ -358,7 +382,7 @@ finish:
     if(started&&!ctx.mock&&failed)ioctl(ctx.device,CRX_CANCEL);
     if(ctx.boundary) {
         unsigned char terminal[64];
-        end_header(terminal,&cfg,sequence,sample,stream_flags|(failed?CRX_ABORT:0));
+        end_header(terminal,&wire_cfg,sequence,sample,stream_flags|(failed?CRX_ABORT:0));
         if(send_bytes(&ctx,terminal,sizeof(terminal),false))failed=true;
     }
     fprintf(stderr,"%s: %"PRIu64" frames, %"PRIu64" samples/channel\n",failed?"ABORT":"complete",sequence,sample);

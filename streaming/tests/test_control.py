@@ -19,6 +19,19 @@ class ControlTests(unittest.TestCase):
             with self.assertRaises(RuntimeError):
                 control.check_rfdc(rfdc)
 
+    def test_wire_selection_preserves_source_manifest_and_identity(self):
+        source = {'channel_mask': 3, 'config_id': 123, 'epoch_id': 456,
+                  'channel_map': [{'index': 0, 'label': 'ADC_D'}, {'index': 1, 'label': 'ADC_B'}]}
+        selected = control.select_wire_channel(source, 1)
+        self.assertEqual(source['channel_mask'], 3)
+        self.assertEqual(len(source['channel_map']), 2)
+        self.assertEqual(selected['channel_mask'], 2)
+        self.assertEqual(selected['channel_map'], [{'index': 1, 'label': 'ADC_B'}])
+        self.assertEqual((selected['config_id'], selected['epoch_id']), (123, 456))
+        self.assertEqual(selected['transport_selection']['sample_decimation'], 1)
+        with self.assertRaises(ValueError):
+            control.select_wire_channel(source, 2)
+
     def test_profiles_preserve_duplicate_reset_writes_and_reference(self):
         words = control.read_profile(ROOT / "config/LMK04828_external20_500.txt")
         self.assertEqual(words[:2], [0x90, 0x10])

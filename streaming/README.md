@@ -35,8 +35,9 @@ This does not establish continuous capture or cross-board RF coherence.
   receive times. Nominal sample rates inherit the disciplined references;
   residual drift still needs measurement.
 
-The payload is 40 MB/s per board, plus frame and TCP overhead. Ten minutes is
-approximately 24 GB per board. Host NIC, disk, board CPU and DMA performance
+The two-channel payload is 40 MB/s per board; `--channel 1` selects ADC_B
+without decimation and sends 20 MB/s per board, plus frame/TCP overhead.
+Ten minutes is approximately 24 GB per board for both channels, or 12 GB for one. Host NIC, disk, board CPU and DMA performance
 must be measured together; DDR buffering only absorbs bounded stalls.
 
 ## Files and ownership
@@ -171,10 +172,11 @@ also retained. Each stream preserves uncorrected baseband I/Q for processing.
 6. Repeat after board, clock and external-LO restarts. Calibrated phase stability
    during a run and deterministic phase after restart are different results.
 
-The current offline estimator does not estimate sample-rate offset or track
-time-varying LO phase. ESP32 clock corrections and oscillator wander may require
-repeated calibration or a later continuous resampler/tracker. The saved I/Q and
-source counters support that work without changing the transport format.
+The constant-CFO estimator does not estimate sample-rate offset. The
+`coherent_rx.tracking` predictor now handles residual phase wander using prior
+common-pilot windows and disjoint held-out application. A continuous resampler
+for sample-rate drift is still outside this implementation. See the
+[bench workflow](bench/README.md) for the measured pilot-tracked demonstration.
 
 ## Sources
 
@@ -205,7 +207,9 @@ Fault cleanup could write STOP after hardware cleared RUNNING, causing AXI
 SLVERR. STOP is now idempotent in RTL; the driver also avoids redundant STOP
 writes. The driver guard alone cannot close a fault occurring between its
 status read and STOP write: deploy the updated bitstream for that guarantee.
-The updated bitstream and sustained capture still require bench validation.
+The fault-safe RTL rebuild still requires deployment and fault-injection validation.
+Single-channel live capture and distributed pilot tracking have since passed;
+see [measured results](bench/RESULTS-2026-12-03.md).
 
 PYNQ 3.0 exports the `/axi` bus symbol as `amba`, not `amba_pl`. The RFDC
 `PLLLockStatus` enum is 2 for locked and 1 for unlocked (not boolean).

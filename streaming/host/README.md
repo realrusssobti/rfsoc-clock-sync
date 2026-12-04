@@ -119,3 +119,13 @@ python3 -m unittest discover -s streaming/tests -p 'test_host*.py' -v
 Tests exercise TCP fragmentation, byte-exact recording, malformed frames,
 truncation/gaps/faults, broadband delay and phase/CFO recovery, ambiguous pilot
 rejection, epoch binding, and calibration application without wrapping edges.
+
+## Residual phase wander
+
+A constant CFO fit may fail to predict phase over a long epoch even when short
+windows remain highly coherent. `coherent_rx.tracking.fit_phase_predictor`
+fits phase/rate on an already delay-aligned training pilot;
+`apply_phase_predictor` applies only to later target samples within a bounded
+prediction horizon. It does not observe the held-out reference signal.
+See `../bench/README.md` for the unique-burst experiment, guard intervals,
+continuous held-out evaluation, measured noise baseline, and combined I/Q export.

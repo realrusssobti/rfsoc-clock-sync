@@ -51,6 +51,35 @@ ring can absorb a one-second stall. Ring exhaustion may fault sooner.
 Digital pattern tests require `--test-pattern`; those frames retain the
 TEST_PATTERN flag and are not RF coherence evidence.
 
+## Single-channel network offload
+
+Add `--channel 1` to `streaming/control.py` to offload only **ADC_B** at
+5 MS/s complex int16 (20 MB/s payload per board). `--channel 0` selects ADC_D.
+Omit the option to retain both channels and the original 40 MB/s payload rate.
+No FPGA rebuild, decimation, or acquisition-timing change is involved: the DMA
+still captures and validates both source channels, and the C sender removes
+the unselected I/Q lane only after validating each complete original frame.
+
+The supervisor retains the original hardware manifest and writes a separate
+`<manifest-stem>.wire.json` with the selected `channel_mask`, filtered
+`channel_map`, and `transport_selection` provenance. It passes this to the
+sender using `--wire-manifest`. Source channel numbers are preserved: ADC_B
+remains channel 1 (`channel_mask=2`), even though it is the only transmitted
+channel. Host export/calibration therefore still uses `--channel 1` where
+applicable. DATA and END headers use the selected mask; each DATA frame carries
+4096 samples and 16384 payload bytes.
+
+`node_id`, `epoch_id`, sample indices, rate, `config_id`, and `config_sha256`
+remain the hardware capture identity. The config hash describes the acquisition
+settings, not the later transport projection; selection is explicitly recorded
+separately. The sender rejects a wire manifest that changes capture identity,
+rate, frame size, or selects anything other than one of the two source channels.
+Source discontinuities, hardware faults, and final clock-health failure remain
+fatal even when the affected channel is omitted from the network payload.
+
+Reducing payload bandwidth does not establish sustained throughput by itself;
+validate complete recordings and zero capture faults on the actual USB links.
+
 ## Ownership and stop behavior
 
 The driver allocates 256 coherent DMA buffers (about 8.4 MB / 210 ms at the

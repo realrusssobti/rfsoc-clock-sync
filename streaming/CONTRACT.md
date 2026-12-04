@@ -38,3 +38,17 @@ TCP connection starts with 8 bytes: ASCII CRXM + u32 JSON byte length (max 1 MiB
 ## Completion certification
 
 The Linux driver directly owns a noncyclic AXI DMA SG descriptor ring; it does not use generic DMAengine batch completion. It verifies each descriptor's completion, frame boundary and actual length before exposing its payload. Buffer reuse follows userspace consumption. The sender requests a final clock-health check from the controller via an inherited local socket before emitting a successful END: request `?`, success response `1`. This happens after acquisition/drain. Missing or rejected approval invalidates RF acquisition. Digital/mock tests are explicitly separate from RF health certification.
+
+
+### Optional transport channel selection
+
+With `control.py --channel 0|1`, the FPGA and driver still acquire mask `3`.
+The sender validates each complete original DMA frame before selecting one
+interleaved I/Q lane. The wire manifest has mask `1 << channel`, a filtered
+`channel_map`, and `transport_selection` recording source mask `3`, selected
+channel, no decimation, and unchanged hardware configuration identity. DATA
+headers use that wire mask and payload length 16384; END/ABORT use the same
+wire mask. Node, epoch, sequence, first_sample, rate and config_id are unchanged.
+The original hardware manifest is retained separately from `.wire.json`.
+This is an explicit lossless channel selection, not a change to source sample
+timing. Consumers must honor the wire mask; ADC_B retains channel index 1.

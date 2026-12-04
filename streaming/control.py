@@ -321,6 +321,23 @@ def prepare(args):
         raise
 
 
+def select_wire_channel(manifest, channel):
+    """Transport selection only; the original manifest still configures DMA."""
+    if type(channel) is not int or channel not in (0, 1):
+        raise ValueError("channel must be 0 (ADC_D) or 1 (ADC_B)")
+    if manifest["channel_mask"] != 3:
+        raise ValueError("Expected the two-channel source capture")
+    wire = dict(manifest)
+    wire["channel_mask"] = 1 << channel
+    wire["channel_map"] = [entry for entry in manifest["channel_map"] if entry["index"] == channel]
+    if len(wire["channel_map"]) != 1:
+        raise ValueError("Source channel map is incomplete")
+    wire["transport_selection"] = {"source_channel_mask": 3, "selected_channel": channel,
+                                   "sample_decimation": 1,
+                                   "config_identity": "unchanged hardware capture configuration"}
+    return wire
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--config", required=True)
@@ -331,6 +348,7 @@ def main():
     parser.add_argument("--connect", required=True, help="Recorder HOST:PORT")
     parser.add_argument("--frames", type=int, default=0, help="0 runs until explicitly stopped")
     parser.add_argument("--test-pattern", action="store_true", help="Digital transport test; not RF samples")
+    parser.add_argument("--channel", type=int, choices=(0, 1), help="Offload only source channel 0 (ADC_D) or 1 (ADC_B), at 20 MB/s")
     args = parser.parse_args()
     if args.frames < 0:
         parser.error("--frames must be nonnegative")
@@ -342,7 +360,8 @@ def main():
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
     except BlockingIOError:
         parser.error("Another coherent RX controller owns this board")
-    if Path(args.manifest).exists() or Path(args.manifest).with_suffix(".health.jsonl").exists():
+    wire_path = Path(args.manifest).with_suffix(".wire.json")
+    if Path(args.manifest).exists() or Path(args.manifest).with_suffix(".health.jsonl").exists() or (args.channel is not None and wire_path.exists()):
         parser.error("Choose a fresh manifest path for this epoch")
     overlay, csr, monitor, manifest = prepare(args)
     process = None
@@ -351,6 +370,11 @@ def main():
     try:
         command = [args.sender, "--manifest", args.manifest, "--connect", args.connect,
                    "--health-fd", str(health_child.fileno())]
+        if args.channel is not None:
+            with wire_path.open("x") as stream:
+                json.dump(select_wire_channel(manifest, args.channel), stream, indent=2, allow_nan=False)
+                stream.write("\n")
+            command += ["--wire-manifest", str(wire_path)]
         if args.frames:
             command += ["--frames", str(args.frames)]
         if args.test_pattern:
