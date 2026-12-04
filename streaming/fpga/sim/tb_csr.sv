@@ -12,6 +12,7 @@ module tb_csr;
  wire[63:0] tdata;
  wire[7:0] tkeep;
  wire tvalid,tlast;
+ reg tready=1;
  coherent_rx #(.SAMPLES_PER_FRAME(8),.FIFO_DEPTH(32)) dut(
  .clk(clk),.resetn(resetn),
  .s0i_tdata(16'd0),.s0q_tdata(16'd0),.s1i_tdata(16'd0),.s1q_tdata(16'd0),
@@ -21,7 +22,7 @@ module tb_csr;
  .s_axi_bresp(bresp),.s_axi_bvalid(bvalid),.s_axi_bready(bready),
  .s_axi_araddr(araddr),.s_axi_arvalid(arvalid),.s_axi_arready(arready),
  .s_axi_rdata(rdata),.s_axi_rresp(rresp),.s_axi_rvalid(rvalid),.s_axi_rready(rready),
- .m_axis_tdata(tdata),.m_axis_tkeep(tkeep),.m_axis_tvalid(tvalid),.m_axis_tready(1'b1),.m_axis_tlast(tlast));
+ .m_axis_tdata(tdata),.m_axis_tkeep(tkeep),.m_axis_tvalid(tvalid),.m_axis_tready(tready),.m_axis_tlast(tlast));
  task write_reg(input[7:0] addr,input[31:0] data,input[1:0] expected);
  begin
    // Address and data deliberately arrive on different cycles.
@@ -64,6 +65,15 @@ module tb_csr;
    if(dut.running || dut.fault==0)$fatal(1,"fault did not stop acquisition");
    write_reg(8,10,0); // Linux fault cleanup must be safe after running falls
    write_reg(8,10,0);
+   write_reg(8,12,0);
+   tready=0; // reproduce a downstream stall that exhausts the source FIFO
+   write_reg(8,9,0);
+   wait(dut.fault[0]);
+   repeat(4)@(negedge clk);
+   if(dut.running)$fatal(1,"overflow did not clear running");
+   write_reg(8,10,0); // watchdog and release can both request STOP
+   write_reg(8,10,0);
+   read_reg(68,1);
    $display("PASS CSR: independent AXI address/data, metadata guards, stop/clear");$finish;
  end
  initial begin #200000;$fatal(1,"timeout");end
