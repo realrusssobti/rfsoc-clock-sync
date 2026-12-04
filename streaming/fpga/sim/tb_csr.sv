@@ -56,7 +56,14 @@ module tb_csr;
    read_reg(12,1);write_reg(16,43,2);read_reg(16,42);
    write_reg(8,10,0); // request STOP, preserving mode
    wait(dut.stopped);read_reg(12,8);read_reg(72,1);read_reg(76,0);
+   write_reg(8,10,0); // repeated STOP must not issue AXI SLVERR
    write_reg(8,12,0);read_reg(72,0);
+   write_reg(8,9,0);
+   write_reg(64,1,0); // asynchronous software fault clears running
+   repeat(4)@(negedge clk);
+   if(dut.running || dut.fault==0)$fatal(1,"fault did not stop acquisition");
+   write_reg(8,10,0); // Linux fault cleanup must be safe after running falls
+   write_reg(8,10,0);
    $display("PASS CSR: independent AXI address/data, metadata guards, stop/clear");$finish;
  end
  initial begin #200000;$fatal(1,"timeout");end

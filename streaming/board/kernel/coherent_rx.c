@@ -72,13 +72,21 @@ static void crx_dma_address(struct crx_device *d, u32 offset, dma_addr_t address
     writel(upper_32_bits(address), d->dma_regs + offset + 4);
     writel(lower_32_bits(address), d->dma_regs + offset);
 }
+/* Avoid redundant STOP writes on the original v1 image, which returned SLVERR
+ * while idle/faulted. Updated RTL accepts STOP in every state, closing the
+ * remaining hardware-fault race between this read and the command write. */
+static void crx_request_stop(struct crx_device *d)
+{
+    if (readl(d->regs + CRX_REG_STATUS) & CRX_STATUS_RUNNING)
+        writel(d->mode | CRX_CTRL_STOP, d->regs + CRX_REG_CONTROL);
+}
 static void crx_fault(struct crx_device *d, u32 fault)
 {
     unsigned long flags;
     spin_lock_irqsave(&d->irq_lock, flags);
     d->driver_fault |= fault;
     spin_unlock_irqrestore(&d->irq_lock, flags);
-    writel(d->mode | CRX_CTRL_STOP, d->regs + CRX_REG_CONTROL);
+    crx_request_stop(d);
     wake_up_interruptible(&d->wait);
 }
 /* irq_lock held. AXI DMA descriptor COMPLETE publishes completed memory writes.
@@ -118,7 +126,7 @@ static irqreturn_t crx_irq(int irq, void *arg)
     crx_collect(d);
     spin_unlock_irqrestore(&d->irq_lock, flags);
     if (READ_ONCE(d->driver_fault))
-        writel(d->mode | CRX_CTRL_STOP, d->regs + CRX_REG_CONTROL);
+        crx_request_stop(d);
     wake_up_interruptible(&d->wait);
     return IRQ_HANDLED;
 }
@@ -165,7 +173,7 @@ static void crx_watchdog(struct work_struct *work)
                                      msecs_to_jiffies(CRX_PROGRESS_TIMEOUT_MS)))
         crx_fault(d, CRX_DRIVER_TIMEOUT);
     if (d->driver_fault) {
-        writel(d->mode | CRX_CTRL_STOP, d->regs + CRX_REG_CONTROL);
+        crx_request_stop(d);
         crx_stop_dma(d);
         wake_up_interruptible(&d->wait);
     } else {
@@ -191,7 +199,7 @@ static int crx_release(struct inode *inode, struct file *file)
     cancel_delayed_work_sync(&d->watchdog);
     mutex_lock(&d->lock);
     if (d->active) {
-        writel(d->mode | CRX_CTRL_STOP, d->regs + CRX_REG_CONTROL);
+        crx_request_stop(d);
         crx_stop_dma(d);
     }
     d->opened = false;
@@ -259,7 +267,7 @@ static long crx_ioctl(struct file *file, unsigned int cmd, unsigned long arg)
             spin_lock_irqsave(&d->irq_lock, flags);
             d->stopping = true;
             spin_unlock_irqrestore(&d->irq_lock, flags);
-            writel(d->mode | CRX_CTRL_STOP, d->regs + CRX_REG_CONTROL);
+            crx_request_stop(d);
         }
         break;
     case CRX_CANCEL:

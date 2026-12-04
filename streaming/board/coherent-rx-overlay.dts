@@ -4,7 +4,8 @@
  * at 0x80070000: that would give generic xilinx_dma a second owner. */
 / {
     fragment@0 {
-        target = <&amba_pl>;
+        /* PYNQ 3.0 exports the /axi simple-bus as amba. */
+        target = <&amba>;
         __overlay__ {
             #address-cells = <2>;
             #size-cells = <2>;

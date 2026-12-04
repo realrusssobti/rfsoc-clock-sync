@@ -24,9 +24,9 @@ dtc -@ -I dts -O dtb -o coherent-rx-overlay.dtbo coherent-rx-overlay.dts
 ```
 
 The DTS matches the new FPGA design: CSR `0x80060000`, DMA `0x80070000`, 100 MHz
-PS PL0 AXI-Lite clock and reference-derived MTS MMCM clock for DMA data/SG, PL IRQ0 bit 4 (GIC SPI 93), and two-channel 32832-byte frames. Verify
+reference-derived MTS MMCM clock for DMA AXI-Lite/data/SG (PS crossing in the control interconnect), PL IRQ0 bit 4 (GIC SPI 93), and two-channel 32832-byte frames. Verify
 these against the generated hardware handoff and the target's exported DT
-symbols (`amba_pl`, `gic`, `zynqmp_clk`) before applying. Load the bitstream first,
+symbols (`amba`, `gic`, `zynqmp_clk`) before applying. Load the bitstream first,
 then apply the DT overlay. Load `kernel/coherent_rx.ko` before applying the
 overlay (it registers the driver and probes once the DT node appears), or install
 it for module auto-loading. For example: `insmod kernel/coherent_rx.ko` before

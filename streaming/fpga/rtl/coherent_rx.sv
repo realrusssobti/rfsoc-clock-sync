@@ -88,7 +88,9 @@ module coherent_rx #(
                 else case(write_addr)
                     8'h08: begin
                         if(write_data[2] && !running) clear<=1;
-                        else if(write_data[1] && running) stop<=1;
+                        // STOP is idempotent, including after a hardware fault.
+                        // A fault may clear running before Linux handles its IRQ.
+                        else if(write_data[1]) stop<=1;
                         else if(write_data[0] && !running && fault==0 && (flags[0] || write_data[3])) begin
                             arm<=1;test_pattern<=write_data[3];
                         end else s_axi_bresp<=2;

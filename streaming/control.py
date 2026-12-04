@@ -192,7 +192,8 @@ def config_fingerprint(metadata):
 def check_rfdc(rfdc):
     # ADC tile 2 supplies the converter clock to the other ADC tiles in the
     # pinned RFSoC4x2 clock distribution plan. Tile 0 has no enabled local PLL.
-    if int(rfdc.adc_tiles[2].PLLLockStatus) != 1:
+    # xrfdc.h: XRFDC_PLL_LOCKED=2, XRFDC_PLL_UNLOCKED=1.
+    if int(rfdc.adc_tiles[2].PLLLockStatus) != 2:
         raise RuntimeError("RFDC ADC reference-tile PLL lost lock")
     return {"adc_reference_tile": 2, "pll_locked": True}
 

@@ -10,6 +10,15 @@ spec.loader.exec_module(control)
 
 
 class ControlTests(unittest.TestCase):
+    def test_rfdc_lock_uses_driver_enum_not_boolean(self):
+        tile = SimpleNamespace(PLLLockStatus=2)
+        rfdc = SimpleNamespace(adc_tiles=[None, None, tile])
+        self.assertTrue(control.check_rfdc(rfdc)["pll_locked"])
+        for status in (0, 1, 3):
+            tile.PLLLockStatus = status
+            with self.assertRaises(RuntimeError):
+                control.check_rfdc(rfdc)
+
     def test_profiles_preserve_duplicate_reset_writes_and_reference(self):
         words = control.read_profile(ROOT / "config/LMK04828_external20_500.txt")
         self.assertEqual(words[:2], [0x90, 0x10])

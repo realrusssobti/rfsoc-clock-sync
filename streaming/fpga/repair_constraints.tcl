@@ -1,6 +1,9 @@
 # Replace the pinned upstream XDC with a corrected project-local copy.
 # Safe to source after opening an existing project; does not reset any runs.
 set crx_old_xdc [get_files -quiet */mts.xdc]
+if {[llength $crx_old_xdc] == 0} {
+    set crx_old_xdc [get_files -quiet */mts_corrected.xdc]
+}
 if {[llength $crx_old_xdc] != 1} {error "Expected exactly one upstream mts.xdc"}
 set crx_fd [open $crx_old_xdc r]
 set crx_xdc_text [read $crx_fd]

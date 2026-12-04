@@ -5,7 +5,7 @@
   "rf_center_hz": 250000000,
   "nco_frequency_mhz": -250.0,
   "nyquist_zone": 1,
-  "channel_labels": ["ADC_tile0_block0", "ADC_tile2_block0"],
+  "channel_labels": ["ADC_D_tile0_block0", "ADC_B_tile2_block0"],
   "analog_paths": ["document input cable and downconverter", "document input cable and downconverter"],
   "pilot_description": "common broadband calibration waveform visible at all RFSoCs",
   "adc_target_latency": -1

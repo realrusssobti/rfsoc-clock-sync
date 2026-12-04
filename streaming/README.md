@@ -185,3 +185,29 @@ notebook. The LMX profile and Vivado base design are from
 [single-device AC/DC-coupled digital synchronization](https://docs.amd.com/r/en-US/pg269-rf-data-converter/Use-Case-1-Synchronize-Digital-Features-Using-SYSREF-for-Single-Device-with-AC-or-DC-Coupling).
 The procedure intentionally does not claim that these independent local
 updates synchronize NCO phases across separate boards.
+
+## Bench bring-up findings (2026-12-03)
+
+The RFSoC4x2 image streams **ADC_D** (tile 0/block 0, channel 0) and
+**ADC_B** (tile 2/block 0, channel 1). ADC_A uses vin2_23 and is not in this
+stream. The pinned upstream notebook contains contradictory channel labels;
+use the board schematic pin mapping and generated RFDC connections.
+
+Both boards passed digital pattern capture at 5 MS/s per channel: left
+4,100,096 samples/channel and right 4,132,864, with every pattern sample
+verified and clean END. Local ADC MTS latencies matched across tiles.
+This validates short digital transport, not distributed RF coherence.
+
+A longer simultaneous USB-network RF capture overflowed and did not finish.
+Its partial recordings are diagnostic only. The right sender reported
+`hardware=0x1` (FIFO overflow); both boards subsequently stopped responding.
+Fault cleanup could write STOP after hardware cleared RUNNING, causing AXI
+SLVERR. STOP is now idempotent in RTL; the driver also avoids redundant STOP
+writes. The driver guard alone cannot close a fault occurring between its
+status read and STOP write: deploy the updated bitstream for that guarantee.
+The updated bitstream and sustained capture still require bench validation.
+
+PYNQ 3.0 exports the `/axi` bus symbol as `amba`, not `amba_pl`. The RFDC
+`PLLLockStatus` enum is 2 for locked and 1 for unlocked (not boolean).
+The right board requires the MTS-enabled xrfdc package; a private runtime copy
+can be selected with PYTHONPATH without replacing its stock installation.
