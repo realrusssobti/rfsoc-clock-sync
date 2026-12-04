@@ -7,12 +7,11 @@ SciPy. Python 3.9 or newer is supported.
 ## Live emitter-map GUI
 
 The [Location of Emitters GUI](coherent_rx/web/README.md) configures antenna
-spacing and receive frequency, shows live spectra, and displays calibrated
-angle-of-arrival candidates. It includes a hardware-free simulation and an
-optional frequency-selectable Pluto calibration pilot with bundled waveform
-data. Two receivers leave
-spatial aliases, front/back ambiguity, and unknown range; the map does not
-claim a unique emitter position.
+spacing and receive frequency, shows live spectra, and tracks the bundled pilot
+waveform with calibrated angle-of-arrival candidates. It includes a hardware-free
+simulation, a supervised looped Pluto pilot, and a bounded calibration burst.
+Candidate scores show relative model likelihood, not confidence. Spatial aliases,
+front/back ambiguity, and unknown range prevent a unique emitter position.
 
 ```sh
 python3 -m pip install -e './streaming/host[live]'
@@ -21,7 +20,10 @@ coherent-emitter-map
 
 Open <http://127.0.0.1:8791>. Read the GUI's prerequisites before selecting live
 receivers: it reuses the loaded firmware, clocks, and MTS state and requires a
-known-position broadband calibration source after starting or retuning.
+known-position copy of the exact pilot waveform after starting or retuning.
+The live sequence is **Start listening → Start looped pilot → Calibrate at this
+position**, then move the pilot while retaining that calibration. **Stop pilot**,
+acquisition **Stop**, or server shutdown mutes the controlled transmission.
 
 ## Record and inspect
 

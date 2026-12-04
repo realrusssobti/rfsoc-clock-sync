@@ -15,3 +15,6 @@ A survey plotting sheet translated into a working instrument: open plotting area
 
 ## Behavior
 Desktop: map and observation panel beside a narrow settings column; spectrum spans below the map. Mobile: setup controls, map, spectrum and observations stack. All controls have visible labels, keyboard focus and disabled/working/error states. Map has an accessible textual candidate list. Reduced-motion users get no motion effects. No continuously animated radar sweep: only incoming measurements update the plot.
+
+## Likelihood and source identity
+Pilot lock is a separate green status. Unresolved direction evidence stays amber. Rays and ranked candidate labels use actual relative likelihood; equal evidence stays equal. Radial extent explicitly means likelihood, never range. Pilot loss clears the rays. Loop controls show the selected carrier and provide a direct Stop pilot action; the entered calibration distance is visually distinct from the unavailable measured range.

@@ -1,0 +1,43 @@
+{
+  "carrier_hz": 2400000000,
+  "physical_spacing_m": 2.0,
+  "known_calibration_midpoint_distance_m": 2.5,
+  "known_calibration_bearing_deg": 0,
+  "geometry_precision": "Operator-confirmed, eyeballed; no independent angular ground truth",
+  "pilot_on": {
+    "settings": {
+      "frequency_hz": 2400000000,
+      "spacing_m": 2.0,
+      "bandwidth_hz": 200000,
+      "known_bearing_deg": 0.0,
+      "known_range_m": 2.5,
+      "calibration_lifetime_s": 300,
+      "phase_sign": 1,
+      "simulation_bearing_deg": 25
+    },
+    "code_match_left": 0.9900927020205691,
+    "code_match_right": 0.9914275170790618,
+    "pilot_phase_coherence": 0.9999271156651229,
+    "candidate_count": 64,
+    "likelihood_min": 0.9681690966166617,
+    "likelihood_max": 1.0,
+    "aliases_resolvable": false,
+    "range_m": null
+  },
+  "pilot_off": {
+    "detected": false,
+    "candidates": 0,
+    "configured_spacing_m": 1,
+    "interpretation": "Earlier source-identity check only, not angular validation of the physical baseline"
+  },
+  "sample_rate_hz": 5000000,
+  "iq_samples_per_receiver": 65536,
+  "iq_window_s": 0.0131072,
+  "host_unit_tests": 117,
+  "pilot_on_series": {
+    "observations": 40,
+    "unique_updates": 33,
+    "observed_span_s": 10.056145906448364,
+    "valid_observations": 40
+  }
+}

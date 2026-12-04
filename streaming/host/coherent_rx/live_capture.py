@@ -428,7 +428,7 @@ class LiveCapture:
         """Independent windows for calibration; they are NOT time-aligned."""
         return {side:self.latest(side,count) for side in ('left','right')}
 
-    def aligned_window(self, delay_samples, count):
+    def aligned_window(self, delay_samples, count, *, reference_start=None):
         """Apply a calibrated right_index=left_index+delay mapping, no phase fit."""
         from .calibration import interpolate
         if not math.isfinite(delay_samples) or type(count) is not int or not 1 <= count <= 2**22:
@@ -437,7 +437,9 @@ class LiveCapture:
         if not left['manifest'] or not right['manifest']:
             raise StreamError('Both streams are required')
         stop = min(left['next_sample'], math.floor(right['next_sample']-delay_samples)-66)
-        start = stop-count
+        start = stop-count if reference_start is None else reference_start
+        if type(start) is not int or start < 0:
+            raise ValueError('Reference window start must be a nonnegative integer')
         bstart = math.floor(start+delay_samples)-64
         a = self.window('left',start,count)
         b = self.window('right',bstart,count+130)

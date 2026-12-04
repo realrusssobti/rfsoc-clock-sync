@@ -28,3 +28,8 @@ Use the existing Python streaming/NumPy stack with a local HTTP service and self
 - Identify simulation, live samples, stale data, and calibration state plainly.
 - Keep capture and RF configuration changes explicit.
 - Never invent emitter range or silently resolve multiple directions.
+
+## Known-pilot tracking
+The active workflow identifies the bundled Pluto waveform at the selected frequency. Looping transmission has explicit Start/Stop controls and a parent-process watchdog. Calibration uses code timing only to establish a fixed receiver index map at the known source position; target tracking uses one common left-derived template for both receivers so spatial phase remains measurable. Unrelated tones and waveforms do not generate bearings.
+
+Candidate ray length and emphasis encode peak-normalized relative likelihood from calibrated broadband delay evidence. These are model scores, not confidence percentages; front/back mirrors stay tied, and inadequate delay precision remains visibly unresolved. Absolute range is unavailable without a transmit-time reference. The confirmed physical spacing is 2 m; changing a field does not change the physical array.

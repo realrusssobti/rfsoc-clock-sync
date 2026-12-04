@@ -18,6 +18,7 @@ from urllib.parse import urlsplit
 import numpy as np
 from .direction import C, measure_pair, make_calibration, estimate_bearings
 from .protocol import StreamError
+from .pilot_tracking import PilotMatcher
 
 WEB = Path(__file__).parent / 'web'
 
@@ -70,6 +71,8 @@ class EmitterEngine:
         self.data_dir=Path(data_dir or Path.home()/'.local/share/coherent-rx/emitter-map')
         self.data_dir.mkdir(parents=True,exist_ok=True)
         self.pilot_command=Path(pilot_command).resolve() if pilot_command else None
+        self.matcher=PilotMatcher()
+        self.pilot_process=None;self.pilot_thread=None;self.pilot_frequency=None;self.pilot_error=None;self.pilot_started=0.0
         self.thread=threading.Thread(target=self._loop,daemon=True);self.thread.start()
         self.log('Ready. Select live receivers or the labeled simulation.')
 
@@ -93,12 +96,12 @@ class EmitterEngine:
             if self.running and new.frequency_hz!=self.settings.frequency_hz:
                 raise ValueError('Stop acquisition before retuning the receiver frequency.')
             old=self.settings;self.settings=new
-            calibration_keys=('frequency_hz','spacing_m','bandwidth_hz','phase_sign','known_bearing_deg','known_range_m','calibration_lifetime_s')
+            calibration_keys=('frequency_hz','spacing_m','phase_sign','known_bearing_deg','known_range_m','calibration_lifetime_s')
             if any(getattr(old,k)!=getattr(new,k) for k in calibration_keys):
                 self._invalidate('Configuration changed. Known-source calibration required.')
             elif changed:
                 self.generation+=1
-                self.log('Simulated emitter direction changed; instrument calibration retained.')
+                self.log('Display or simulated direction changed; instrument calibration retained.')
             return self.state()
 
     def start(self,source):
@@ -124,24 +127,80 @@ class EmitterEngine:
 
     def stop(self):
         with self.operation:
+            self._stop_pilot_locked()
             with self.lock:
                 self.running=False
                 self._invalidate('Acquisition stopped. Previous bearings cleared.')
             if self.capture is not None:self.capture.stop()
             return self.state()
 
+    def _launch_pilot(self,*,loop=False):
+        if self.pilot_command is None:raise ValueError('Pluto helper not configured on this server')
+        frequency=self.settings.frequency_hz
+        if not 325e6<=frequency<=3800e6:raise ValueError('Pluto pilot frequency must be 325–3800 MHz')
+        command=[str(self.pilot_command),'--frequency-hz',str(round(frequency)),
+                 '--seconds','3','--gain-db','0','--amplitude-scale','4','--transmit']
+        if loop:command+=['--loop','--controller-pid',str(os.getpid())]
+        return subprocess.Popen(command,stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
+
+    def pilot_start(self):
+        with self.operation:
+            if not self.running or self.source!='live' or self.capture.status().get('state')!='streaming':
+                raise ValueError('Start both live receivers before starting the looped pilot')
+            if self.pilot_process is not None:raise ValueError('Pluto pilot is already running or stopping')
+            tx=self._launch_pilot(loop=True)
+            with self.lock:
+                self.pilot_process=tx;self.pilot_frequency=self.settings.frequency_hz
+                self.pilot_error=None;self.pilot_started=time.monotonic()
+            self.log(f'Started looped Pluto pilot at {self.pilot_frequency/1e6:g} MHz. Stop pilot or Stop acquisition ends TX.')
+            def watch():
+                error=None
+                try:
+                    output=tx.communicate()[0].decode(errors='replace')
+                    if 'LO powerdown=1' not in output:error='Pluto did not confirm TX shutdown: '+output[-600:]
+                    elif tx.returncode not in (0,130,143,-15,-2):error='Pluto helper failed: '+output[-1000:]
+                    else:self.log('Looped Pluto pilot stopped; TX off confirmed.')
+                except Exception as exc:error=str(exc)
+                finally:
+                    with self.lock:
+                        self.pilot_error=error
+                        if self.pilot_process is tx:self.pilot_process=None
+                    if error:self.log(error)
+            self.pilot_thread=threading.Thread(target=watch,daemon=True)
+            self.pilot_thread.start()
+            return self.state()
+
+    def _stop_pilot_locked(self):
+        tx=self.pilot_process
+        if tx is not None and tx.poll() is None:tx.terminate()
+        thread=self.pilot_thread
+        if thread is not None and thread.is_alive():
+            thread.join(timeout=8)
+            if thread.is_alive():
+                tx.kill();thread.join(timeout=3)
+                self.pilot_error='Pluto required forced termination; verify TX is off'
+                self.log(self.pilot_error)
+
+    def pilot_stop(self):
+        with self.operation:
+            self._stop_pilot_locked()
+            return self.state()
+
     def _simulation(self,angle=None,settings=None):
         cfg=settings or self.settings;n=65536;fs=5e6
         rng=np.random.default_rng(self.sequence+417);self.sequence+=1
-        f=np.fft.fftfreq(n,1/fs);band=abs(f-200000)<cfg.bandwidth_hz*.38
-        spec=np.zeros(n,complex);spec[band]=rng.normal(size=band.sum())+1j*rng.normal(size=band.sum())
-        a=np.fft.ifft(spec);a/=np.std(a)
+        origin=self.sequence*n
+        a=self.matcher.reference_window(origin,n)
         theta=cfg.simulation_bearing_deg if angle is None else angle
         phase=2*np.pi*cfg.frequency_hz*cfg.spacing_m*np.sin(np.deg2rad(theta))/C
         if angle is not None:
             r=cfg.known_range_m;d=cfg.spacing_m;u=np.sin(np.deg2rad(theta))
             phase=2*np.pi*cfg.frequency_hz/C*(np.sqrt(r*r+d*d/4+r*d*u)-np.sqrt(r*r+d*d/4-r*d*u))
-        b=a*np.exp(1j*cfg.phase_sign*(phase+.65))
+        # The spatial path difference adds carrier phase AND the corresponding
+        # broadband delay. A constant phase alone could not distinguish aliases.
+        path_difference=phase*C/(2*np.pi*cfg.frequency_hz)
+        delay=cfg.phase_sign*path_difference/C
+        b=self.matcher.reference_window(origin+delay*fs,n)*np.exp(1j*(cfg.phase_sign*(phase+.65)-2*np.pi*200000*delay))
         noise=lambda:.025*(rng.normal(size=n)+1j*rng.normal(size=n))
         manifests={side:dict(node_id=i,epoch_id=self.epoch,config_id=1,channel_mask=2,sample_rate_num=5000000,sample_rate_den=1)
                    for i,side in enumerate(('left','right'),1)}
@@ -150,8 +209,11 @@ class EmitterEngine:
 
     def _measure(self,pair,settings=None):
         s=settings or self.settings
-        return measure_pair(pair['left'],pair['right'],sample_rate_hz=pair['sample_rate_hz'],
+        result=measure_pair(pair['left'],pair['right'],sample_rate_hz=pair['sample_rate_hz'],
                             center_frequency_hz=s.center_hz,frequency_hz=s.frequency_hz,bandwidth_hz=s.bandwidth_hz)
+        result.update(self.matcher.measure_pair(pair['left'],pair['right'],sample_rate_hz=pair['sample_rate_hz'],
+                      center_frequency_hz=s.center_hz,frequency_hz=s.frequency_hz,start_sample=pair.get('left_start')))
+        return result
 
     def calibrate(self,use_pluto=False):
         if not self.operation.acquire(blocking=False):raise ValueError('Another receiver operation is in progress')
@@ -167,28 +229,35 @@ class EmitterEngine:
                     pair=self._simulation(s.known_bearing_deg);delay=0.0
                     self.log('Simulation: known-position source supplied for calibration only.')
                 else:
-                    if use_pluto:
-                        if self.pilot_command is None:raise ValueError('Pluto helper not configured on this server')
-                        if not 325e6<=s.frequency_hz<=3800e6:raise ValueError('Pluto pilot frequency must be 325–3800 MHz')
+                    if self.pilot_process is not None:
+                        if self.pilot_process.poll() is not None:raise RuntimeError('Looped pilot is stopping; retry after shutdown')
+                        time.sleep(max(0,1.8-(time.monotonic()-self.pilot_started)))
+                        self.log('Calibrating from the running known-position looped pilot.')
+                    elif use_pluto:
                         self.log(f'Starting bounded {s.frequency_hz/1e6:g} MHz Pluto calibration burst at the configured known position.')
-                        tx=subprocess.Popen([str(self.pilot_command),'--frequency-hz',str(round(s.frequency_hz)),'--seconds','3','--gain-db','0','--amplitude-scale','4','--transmit'],stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
+                        tx=self._launch_pilot()
                         time.sleep(1.8)
                         if tx.poll() is not None:
                             tx_output=tx.communicate()[0].decode(errors='replace')
                             raise RuntimeError('Pluto helper ended before calibration: '+tx_output[-1000:])
-                    from .calibration import estimate
                     independent=self.capture.latest_pair(262144)
                     a,b=independent['left'],independent['right']
                     if abs(a.received_monotonic-b.received_monotonic)>.04:
                         raise ValueError('Receiver arrival skew too large for bounded pilot alignment; retry with healthy USB links')
-                    alignment=estimate(a.samples,b.samples,a.sample_rate,65536,a.first_sample,b.first_sample)
+                    alignment=self.matcher.estimate_alignment(a.samples,b.samples,
+                        start_a=a.first_sample,start_b=b.first_sample,sample_rate_hz=a.sample_rate,
+                        center_frequency_hz=s.center_hz,frequency_hz=s.frequency_hz,max_delay=65536)
                     delay=alignment['target_minus_reference_samples']
-                    pair=self.capture.aligned_window(delay,65536)
+                    # Use samples inside the matched pilot interval, rather
+                    # than a newer window that may follow the bounded TX burst.
+                    pair=self.capture.aligned_window(delay,65536,
+                        reference_start=int(alignment.get('reference_valid_start',a.first_sample)))
                 measurement=self._measure(pair)
                 calibration=make_calibration(measurement,known_bearing_deg=s.known_bearing_deg,
                     known_source_range_m=s.known_range_m,spacing_m=s.spacing_m,context=context_for(pair['manifests']),
                     alignment_delay_samples=delay,max_age_s=s.calibration_lifetime_s,phase_sign=s.phase_sign)
                 calibration['source']=self.source
+                if self.source=='live':calibration['pilot_alignment']=alignment
                 with self.lock:self.delay=delay;self.calibration=calibration
                 path=self.data_dir/f'calibration-{time.time_ns()}.json'
                 path.write_text(json.dumps(calibration,indent=2,allow_nan=False)+'\n')
@@ -254,6 +323,11 @@ class EmitterEngine:
                 with self.lock:
                     if generation!=self.generation or not self.running or self.busy:continue
                     self.bearing=None;self.measurement=None;self.latest_iq=None;self.error=str(exc);self.updated_at=None
+                    if source=='live' and capture.status().get('error'):
+                        tx=self.pilot_process
+                        if tx is not None and tx.poll() is None:
+                            tx.terminate()
+                            self.log('Receiver stream fault; stopping the looped pilot.')
 
     def state(self):
         with self.lock:
@@ -265,6 +339,8 @@ class EmitterEngine:
                         calibration_age_s=time.time()-self.calibration['created_at'] if self.calibration else None,
                         receivers=live,history=self.history[-80:],events=self.events[-12:],
                         pluto_available=self.pilot_command is not None,
+                        pilot_tx=dict(running=self.pilot_process is not None and self.pilot_process.poll() is None,
+                                      frequency_hz=self.pilot_frequency,error=self.pilot_error),
                         geometry=dict(wavelength_m=C/self.settings.frequency_hz,
                                       half_wavelength_m=C/self.settings.frequency_hz/2,
                                       far_field_distance_m=2*self.settings.spacing_m**2*self.settings.frequency_hz/C))
@@ -332,6 +408,8 @@ class Handler(BaseHTTPRequestHandler):
             elif path=='/api/start':result=e.start(value.get('source'))
             elif path=='/api/stop':result=e.stop()
             elif path=='/api/calibrate':result=e.calibrate(value.get('use_pluto') is True)
+            elif path=='/api/pilot/start':result=e.pilot_start()
+            elif path=='/api/pilot/stop':result=e.pilot_stop()
             else:return self.send(404,{'error':'Not found'})
             self.send(200,result)
         except (ValueError,TypeError,KeyError,RuntimeError,OSError) as exc:self.send(400,{'error':str(exc)})

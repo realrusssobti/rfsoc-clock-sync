@@ -73,6 +73,9 @@ class RetentionTests(unittest.TestCase):
         w=cap.aligned_window(delay,8192)
         self.assertAlmostEqual(np.angle(np.vdot(w['left'],w['right'])),phase,places=5)
         self.assertAlmostEqual(w['right_start']-w['left_start'],delay)
+        frozen=cap.aligned_window(delay,4096,reference_start=1000)
+        self.assertEqual(frozen['left_start'],1000)
+        self.assertAlmostEqual(np.angle(np.vdot(frozen['left'],frozen['right'])),phase,places=5)
 
 
 class SocketTests(unittest.TestCase):

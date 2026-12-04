@@ -77,6 +77,20 @@ def waveform():
 
 
 class PlutoPilotTests(unittest.TestCase):
+    def test_loop_mutes_when_its_controller_exits(self):
+        module,lo,buf,_=hardware()
+        with mock.patch.object(pilot.os,'getppid',side_effect=[111,111,111,111,222]), \
+             mock.patch.object(pilot.time,'sleep'), redirect_stdout(io.StringIO()), \
+             self.assertRaisesRegex(RuntimeError,'controller exited'):
+            pilot.transmit(options(loop=True),{'samples':2,'sample_rate_hz':2500000},bytearray(8),iio_module=module)
+        self.assertEqual(lo.attrs['powerdown'].value,'1')
+        buf.cancel.assert_called_once()
+    def test_loop_refuses_to_start_after_expected_parent_is_gone(self):
+        module,_,_,_=hardware()
+        with mock.patch.object(pilot.os,'getppid',return_value=1), \
+             self.assertRaisesRegex(RuntimeError,'controller exited'):
+            pilot.transmit(options(loop=True,controller_pid=111),{},b'',iio_module=module)
+        module.Context.assert_not_called()
     def test_frequency_and_duration_limits(self):
         for frequency in (325e6, 915e6, 2400e6, 3800e6):
             self.assertEqual(pilot.validate_frequency(frequency), frequency)

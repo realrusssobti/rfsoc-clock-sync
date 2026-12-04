@@ -11,6 +11,7 @@ import hashlib
 import importlib
 import json
 import math
+import os
 from pathlib import Path
 import re
 import signal
@@ -44,6 +45,9 @@ def validate_options(args):
         raise ValueError('bench TX gain must be finite and within [-89.75,0] dB')
     if args.amplitude_scale not in (1, 2, 4):
         raise ValueError('amplitude scale must be 1, 2, or 4')
+    controller=getattr(args,'controller_pid',None)
+    if controller is not None and (type(controller) is not int or controller<=1):
+        raise ValueError('controller PID must identify a live parent process')
     return args
 
 
@@ -111,6 +115,9 @@ def transmit(args, manifest, raw, *, iio_module=None):
     validate_options(args)
     if not args.transmit:
         raise ValueError('Transmission requires --transmit')
+    controller_pid=getattr(args,'controller_pid',None) or os.getppid()
+    if getattr(args,'loop',False) and os.getppid()!=controller_pid:
+        raise RuntimeError('Pilot controller exited before TX started')
     if iio_module is None:
         if args.iio_python_path is not None:
             path = Path(args.iio_python_path).resolve(strict=True)
@@ -159,11 +166,18 @@ def transmit(args, manifest, raw, *, iio_module=None):
             raise RuntimeError('Short TX buffer write')
         # Queue valid samples while muted; tuning/readback must precede RF.
         buf.push()
+        if getattr(args,'loop',False) and os.getppid()!=controller_pid:
+            raise RuntimeError('Pilot controller exited before TX started')
         set_powerdown(lo, 0)
         started = time.monotonic()
         print(f'TX started; LO requested={args.frequency_hz} Hz actual={actual_frequency_hz} Hz; '
               f"sample rate requested={manifest['sample_rate_hz']} Hz actual={actual_sample_rate_hz} Hz", flush=True)
         while True:
+            if getattr(args, 'loop', False):
+                if os.getppid() != controller_pid:
+                    raise RuntimeError('Pilot controller exited; stopping looped TX')
+                time.sleep(.1)
+                continue
             remaining = args.seconds - (time.monotonic() - started)
             if remaining <= 0:
                 break
@@ -194,6 +208,8 @@ def main(argv=None):
     parser.add_argument('--waveform-dir', type=Path, default=Path(__file__).parent / 'data', help='Trusted pilot assets; defaults to bundled waveform')
     parser.add_argument('--iio-python-path', type=Path)
     parser.add_argument('--transmit', action='store_true')
+    parser.add_argument('--loop', action='store_true', help='Repeat until stopped; automatically mute if the controller exits')
+    parser.add_argument('--controller-pid',type=int,help='Expected parent PID for the loop watchdog')
     args = parser.parse_args(argv)
     try:
         validate_options(args)
@@ -203,6 +219,7 @@ def main(argv=None):
     print(json.dumps(dict(uri=args.uri, lo_hz=args.frequency_hz,
                           sample_rate_hz=manifest['sample_rate_hz'], gain_db=args.gain_db,
                           seconds=args.seconds, transmit=args.transmit,
+                          loop=args.loop,
                           amplitude_scale=args.amplitude_scale, waveform_sha256=PILOT_SHA256)), flush=True)
     if args.transmit:
         transmit(args, manifest, raw)

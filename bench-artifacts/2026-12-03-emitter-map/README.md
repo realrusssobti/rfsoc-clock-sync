@@ -54,3 +54,10 @@ calibration, alias display, front-half filtering, I/Q download, stopped-state
 clearing, mobile overflow, and JavaScript errors. UI testing used simulation;
 the screenshots and radio results above used real hardware. This is a
 selected-band phase estimator, not a Bluetooth decoder or hopping receiver.
+
+## Known-pilot follow-up
+
+[Known-pilot tracking validation](known-pilot/README.md) records the subsequent
+exact-waveform detector, looping Pluto controls, likelihood-weighted hypotheses,
+and pilot-off rejection. It includes a fresh live 2 m / 2400 MHz sample and
+10.056 s of sampled GUI observations, with 117 passing host tests.

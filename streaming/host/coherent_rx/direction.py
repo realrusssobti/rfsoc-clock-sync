@@ -25,6 +25,14 @@ import numpy as np
 C = 299792458.0
 MIN_COHERENCE = 0.80
 MAX_PHASE_SPREAD_DEG = 20.0
+# Finite model floors prevent an exactly repeated synthetic/noiseless pilot
+# from claiming infinite delay precision. Neither floor represents bench QA.
+MIN_DELAY_SIGMA_S = 1e-10
+MIN_SPECTRAL_PHASE_SIGMA_RAD = 1e-4
+LIKELIHOOD_INTERPRETATION = (
+    'Peak-normalized relative model evidence, not confidence or a posterior probability. '
+    'Conditioned on entered calibration geometry; placement error, multipath and phase drift '
+    'can bias it. Front/back mirrors remain indistinguishable.')
 
 
 def _positive(value, name):
@@ -52,6 +60,142 @@ def _context_key(context):
     # channel, sample rate). Never silently discard fields that could change.
     return hashlib.sha256(json.dumps(context, sort_keys=True, separators=(',', ':'),
                                      allow_nan=False).encode()).hexdigest()
+
+
+def _pilot_spectrum(value):
+    """Validate optional matched-code evidence; arbitrary RF spectra cannot rank aliases."""
+    if not isinstance(value, dict) or value.get('schema_version') != 1 or value.get('method') != 'pilot_matched_cross_spectrum':
+        raise ValueError('A supported matched-pilot cross-spectrum is required')
+    names = ('rf_frequency_hz', 'phase_rad', 'coherence', 'phase_sigma_rad')
+    result = {name: np.asarray(value[name], dtype=float) for name in names}
+    frequency = result['rf_frequency_hz']
+    if frequency.ndim != 1 or not 8 <= len(frequency) <= 4096:
+        raise ValueError('Insufficient or excessive pilot spectral bins')
+    if any(array.shape != frequency.shape or not np.isfinite(array).all() for array in result.values()):
+        raise ValueError('Invalid pilot cross-spectrum arrays')
+    if np.any(frequency <= 0) or np.any(np.diff(frequency) <= 0):
+        raise ValueError('Pilot frequencies must be positive and strictly increasing')
+    if np.any((result['coherence'] < 0) | (result['coherence'] > 1)) or np.any(result['phase_sigma_rad'] < 0):
+        raise ValueError('Invalid pilot phase uncertainty or coherence')
+    blocks = np.asarray(value['block_phase_rad'], dtype=float)
+    count = value['independent_blocks']
+    if (type(count) is not int or not 4 <= count <= 256 or
+            blocks.shape != (count, len(frequency)) or not np.isfinite(blocks).all()):
+        raise ValueError('At least four independent pilot phase blocks are required')
+    result.update(block_phase_rad=blocks, independent_blocks=count,
+                  block_duration_s=_positive(value['block_duration_s'], 'pilot block duration'))
+    return result
+
+
+def _calibrate_pilot_spectrum(value, phase_sign, path_difference):
+    spectrum = _pilot_spectrum(value)
+    geometry = 2*np.pi*spectrum['rf_frequency_hz']*path_difference/C
+    spectrum['phase_rad'] = np.angle(np.exp(1j*(phase_sign*spectrum['phase_rad']-geometry)))
+    spectrum['block_phase_rad'] = np.angle(np.exp(1j*(phase_sign*spectrum['block_phase_rad']-geometry)))
+    return dict(schema_version=1, method='pilot_matched_cross_spectrum', phase_reference='instrument',
+                **{name: item.tolist() if isinstance(item, np.ndarray) else item for name, item in spectrum.items()})
+
+
+def _phase_slope(frequency, phase, weights):
+    """One weighted phase-vs-frequency fit, without a per-bin independence claim."""
+    weights = weights/weights.sum()
+    x = frequency-float(np.dot(weights, frequency))
+    y = phase-float(np.dot(weights, phase))
+    variance = float(np.dot(weights, x*x))
+    if variance <= 0:
+        raise ValueError('Pilot has no usable frequency span')
+    slope = float(np.dot(weights, x*y)/variance)
+    residual = float(np.sqrt(np.dot(weights, (y-slope*x)**2)))
+    return slope/(2*np.pi), residual, math.sqrt(variance)
+
+
+def _delay_uncertainty(spectrum, frequency, weights):
+    """Block averages reduce noise; correlated frequency bins do not multiply evidence."""
+    count = spectrum['independent_blocks']
+    phase_error = np.unwrap(np.angle(np.exp(1j*(spectrum['block_phase_rad']-spectrum['phase_rad']))), axis=1)
+    fits = [_phase_slope(frequency, block, weights) for block in phase_error]
+    block_sigma = float(np.std([fit[0] for fit in fits], ddof=1))/math.sqrt(count)
+    bandwidth = fits[0][2]
+    phase_sigma = float(np.sqrt(np.average(spectrum['phase_sigma_rad']**2, weights=weights)))/math.sqrt(count)
+    # Deliberately omit sqrt(number of FFT bins): adjacent transfer estimates
+    # and frequency-dependent errors may be correlated.
+    return max(MIN_DELAY_SIGMA_S, block_sigma,
+               max(MIN_SPECTRAL_PHASE_SIGMA_RAD, phase_sigma)/(2*np.pi*bandwidth))
+
+
+def _relative_likelihoods(candidates, measurement, calibration, phase_sign):
+    """Rank carrier-phase aliases only with independent calibrated group-delay evidence."""
+    result = dict(likelihood_source='phase_only_aliases_equal', aliases_resolvable=False,
+                  likelihood_note='Single-frequency phase cannot distinguish these aliases; all have equal relative likelihood.',
+                  likelihood_interpretation=LIKELIHOOD_INTERPRETATION,
+                  differential_delay_s=None, differential_delay_sigma_s=None)
+    values = np.ones(len(candidates))
+    try:
+        observed = _pilot_spectrum(measurement.get('pilot_cross_spectrum'))
+        instrument = _pilot_spectrum(calibration.get('pilot_instrument_response'))
+        # Estimated pilot CFO shifts RF-bin centers slightly between windows.
+        # Interpolate only within calibration support, never across a wide gap.
+        reference_good = instrument['coherence'] >= MIN_COHERENCE
+        reference_frequency = instrument['rf_frequency_hz'][reference_good]
+        if len(reference_frequency) < 8:
+            raise ValueError('Too few coherent calibration bins')
+        frequency = observed['rf_frequency_hz']
+        right = np.searchsorted(reference_frequency, frequency, side='right')
+        left = np.clip(right-1, 0, len(reference_frequency)-1)
+        right = np.clip(right, 0, len(reference_frequency)-1)
+        nominal_step = float(np.median(np.diff(instrument['rf_frequency_hz'])))
+        good = ((observed['coherence'] >= MIN_COHERENCE) &
+                (frequency >= reference_frequency[0]) & (frequency <= reference_frequency[-1]) &
+                (reference_frequency[right]-reference_frequency[left] <= 3*nominal_step))
+        if np.count_nonzero(good) < 8:
+            raise ValueError('Too little overlapping calibrated pilot bandwidth')
+        frequency = frequency[good]
+        target = {name: item[:, good] if name == 'block_phase_rad' else item[good]
+                  if isinstance(item, np.ndarray) else item for name, item in observed.items()}
+        reference = dict(independent_blocks=instrument['independent_blocks'])
+        for name in ('phase_rad', 'coherence', 'phase_sigma_rad'):
+            source = instrument[name][reference_good]
+            if name == 'phase_rad':
+                source = np.unwrap(source)
+            reference[name] = np.interp(frequency, reference_frequency, source)
+        reference['block_phase_rad'] = np.asarray([
+            np.interp(frequency, reference_frequency, np.unwrap(block[reference_good]))
+            for block in instrument['block_phase_rad']])
+        weights = np.minimum(target['coherence'], reference['coherence'])
+        residual_phase = np.unwrap(np.angle(np.exp(1j*(phase_sign*target['phase_rad']-reference['phase_rad']))))
+        delay, phase_residual, rms_bandwidth = _phase_slope(frequency, residual_phase, weights)
+        sigma = math.sqrt(_delay_uncertainty(target, frequency, weights)**2 +
+                          _delay_uncertainty(reference, frequency, weights)**2 +
+                          (phase_residual/(2*np.pi*rms_bandwidth))**2)
+        # Mirror directions share the exact same path difference and score.
+        predicted = np.asarray([candidate['path_difference_m']/C for candidate in candidates])
+        log_values = -.5*((predicted-delay)/sigma)**2
+        values = np.exp(np.maximum(log_values-log_values.max(), -700))
+        result.update(likelihood_source='calibrated_pilot_group_delay',
+                      differential_delay_s=delay, differential_delay_sigma_s=sigma,
+                      likelihood_note='Relative likelihood uses calibrated pilot phase slope across frequency; front/back mirrors stay tied.')
+        if float(np.min(np.abs(predicted-delay))) > 3*sigma:
+            values[:] = 1
+            result.update(likelihood_source='pilot_delay_model_mismatch',
+                          likelihood_note='Pilot delay disagrees with every phase candidate beyond the model uncertainty; possible multipath or calibration drift. No alias is preferred.')
+        elif float(values.max()-values.min()) < .01:
+            values[:] = 1
+            result.update(likelihood_source='insufficient_differential_delay_precision',
+                          likelihood_note='Calibrated delay precision does not meaningfully distinguish the aliases; all are shown tied.')
+        else:
+            aliases = {}
+            for candidate, value in zip(candidates, values):
+                aliases[candidate['alias_order']] = float(value)
+            ordered = sorted(aliases.values(), reverse=True)
+            result['aliases_resolvable'] = (len(ordered) > 1 and ordered[1] < math.exp(-2) and
+                                            2*sigma < 1/measurement['frequency_hz'])
+    except (KeyError, TypeError, ValueError, OverflowError) as exc:
+        if measurement.get('pilot_cross_spectrum') is not None:
+            result['likelihood_note'] = 'Pilot evidence cannot rank aliases: '+str(exc)+'. Equal weights retained.'
+    total = float(values.sum())
+    for candidate, value in zip(candidates, values):
+        candidate.update(relative_likelihood=float(value), normalized_weight=float(value/total))
+    return result
 
 
 def measure_pair(left, right, *, sample_rate_hz, center_frequency_hz,
@@ -179,7 +323,7 @@ def make_calibration(measurement, *, known_bearing_deg, spacing_m, context,
         path_difference = left_range-right_range
     geometry = 2*math.pi*frequency/C * path_difference
     instrument = _wrap(phase_sign*_finite(measurement['phase_rad'], 'phase_rad')-geometry)
-    return dict(schema_version=1, method='known_bearing_fixed_phase',
+    calibration = dict(schema_version=1, method='known_bearing_fixed_phase',
                 created_at=created, max_age_s=age, known_bearing_deg=bearing,
                 spacing_m=spacing, frequency_hz=frequency,
                 center_frequency_hz=measurement['center_frequency_hz'],
@@ -191,6 +335,13 @@ def make_calibration(measurement, *, known_bearing_deg, spacing_m, context,
                 known_source_range_m=source_range,
                 geometry_model='spherical_known_range' if source_range is not None else 'far_field_horizontal_baseline',
                 limitation='No hardware phase-drift correction; age limit is a policy, not a stability guarantee.')
+    if measurement.get('pilot_cross_spectrum') is not None:
+        try:
+            calibration['pilot_instrument_response'] = _calibrate_pilot_spectrum(
+                measurement['pilot_cross_spectrum'], phase_sign, path_difference)
+        except (KeyError, TypeError, ValueError) as exc:
+            calibration['pilot_likelihood_unavailable'] = str(exc)
+    return calibration
 
 
 def bearing_candidates(phase_rad, *, spacing_m, frequency_hz, phase_spread_deg=0.0):
@@ -219,6 +370,7 @@ def bearing_candidates(phase_rad, *, spacing_m, frequency_hz, phase_spread_deg=0
             if any(abs((angle-r['bearing_deg']+180)%360-180) < 1e-7 for r in result):
                 continue
             result.append(dict(bearing_deg=angle, hemisphere=hemisphere, alias_order=alias,
+                               path_difference_m=spacing*sine,
                                direction_x=math.sin(math.radians(angle)),
                                direction_y=math.cos(math.radians(angle)),
                                angular_spread_deg=max(abs(theta-lo), abs(hi-theta))))
@@ -277,4 +429,5 @@ def estimate_bearings(measurement, *, spacing_m, context, alignment_delay_sample
                   candidates=candidates, geometric_phase_deg=math.degrees(phase),
                   phase_spread_deg=spread,
                   reason='All phase-consistent bearings shown; two receivers do not resolve front/back or range.')
+    result.update(_relative_likelihoods(candidates, measurement, calibration, phase_sign))
     return result
