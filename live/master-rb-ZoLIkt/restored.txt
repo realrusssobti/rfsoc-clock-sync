@@ -1,0 +1,2 @@
+query request_id=0
+request_id=0 status=Ok requested_code_dfc=0 programmed_code_dfc=0 readback_code_dfc=0 programmed_ppb_est=0.000000000 flags=8 applied_known=true request_watermark=4

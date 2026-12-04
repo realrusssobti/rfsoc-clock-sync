@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "method": "broadband_correlation_cross_spectrum_sinc_cfo",
+  "mapping": "target_index = reference_index + target_minus_reference_samples",
+  "target_minus_reference_samples": -22775.202577112483,
+  "local_integer_delay": 1801,
+  "local_fractional_delay": -0.20257711248082474,
+  "target_frequency_offset_hz": -0.010072491896170366,
+  "gain_at_target_sample_zero": [
+    1.0211849994313829,
+    -0.17535821068498655
+  ],
+  "reference_dc": [
+    -0.5019131310304321,
+    -0.500972544027005
+  ],
+  "target_dc": [
+    -0.5024520914013546,
+    -0.4956844021978132
+  ],
+  "nominal_sample_rate_hz": 5000000.0,
+  "reference_valid_start": 24438432,
+  "reference_valid_stop": 24502135,
+  "quality": {
+    "coarse_correlation": 0.997475217442119,
+    "peak_to_sidelobe_ratio": 7.174133710887016,
+    "effective_spectral_bins": 602.521801619433,
+    "rms_bandwidth_hz": 232222.76600318745,
+    "coherence": 0.9992199269524894,
+    "normalized_rms_error": 0.03952181090854531,
+    "phase_residual_rms_rad": 0.002720942882778965
+  },
+  "assumptions": [
+    "Overlapping, nonperiodic broadband pilot received by both nodes.",
+    "Nominal sample rates equal; sample-rate offset is not estimated or corrected.",
+    "Delay and gain stationary within the fitted window; CFO constant within it.",
+    "Index offset combines independent epoch offset, propagation and hardware delays.",
+    "No absolute UTC epoch or deterministic cross-board NCO phase is inferred."
+  ],
+  "epoch_disambiguation": {
+    "reference_edges": [
+      24338432,
+      64348160
+    ],
+    "target_edges": [
+      24313856,
+      64323584
+    ],
+    "method": "single common TX burst, both edges agree"
+  }
+}

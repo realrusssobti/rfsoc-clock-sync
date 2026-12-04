@@ -1,0 +1,58 @@
+{
+  "start_code": 0,
+  "events": [
+    {
+      "epoch": 1795132057.120687,
+      "code": 3389,
+      "ack": "querying current request watermark before mutation\nrequest_id=1\nrequest_id=1 status=Ok requested_code_dfc=3389 programmed_code_dfc=3389 readback_code_dfc=3389 programmed_ppb_est=10.100007358 flags=15 applied_known=true request_watermark=1\n"
+    },
+    {
+      "epoch": 1795132089.640117,
+      "code": 3384,
+      "ack": "querying current request watermark before mutation\nrequest_id=2\nrequest_id=2 status=Ok requested_code_dfc=3384 programmed_code_dfc=3384 readback_code_dfc=3384 programmed_ppb_est=10.085106197 flags=15 applied_known=true request_watermark=2\n"
+    },
+    {
+      "epoch": 1795132122.155961,
+      "code": 3402,
+      "ack": "querying current request watermark before mutation\nrequest_id=3\nrequest_id=3 status=Ok requested_code_dfc=3402 programmed_code_dfc=3402 readback_code_dfc=3402 programmed_ppb_est=10.138750378 flags=15 applied_known=true request_watermark=3\n"
+    }
+  ],
+  "windows": [
+    {
+      "stage": "baseline",
+      "code": 0,
+      "start_epoch": 1795132028.0,
+      "end_epoch": 1795132058.888,
+      "fit_duration_s": 25.871999979019165,
+      "slope_ppb": -10.09898596922876,
+      "detrended_rms_ps": 161.54174396657555
+    },
+    {
+      "stage": "feedback1",
+      "code": 3389,
+      "start_epoch": 1795132058.921,
+      "end_epoch": 1795132091.393,
+      "fit_duration_s": 27.455999851226807,
+      "slope_ppb": 0.01588412255509046,
+      "detrended_rms_ps": 192.48170403154694
+    },
+    {
+      "stage": "feedback2",
+      "code": 3384,
+      "start_epoch": 1795132091.426,
+      "end_epoch": 1795132123.931,
+      "fit_duration_s": 27.48900008201599,
+      "slope_ppb": -0.05275458049813428,
+      "detrended_rms_ps": 160.39252037331372
+    },
+    {
+      "stage": "verification",
+      "code": 3402,
+      "start_epoch": 1795132123.964,
+      "end_epoch": 1795132186.598,
+      "fit_duration_s": 57.61800003051758,
+      "slope_ppb": -0.14344887377652157,
+      "detrended_rms_ps": 189.95321464944195
+    }
+  ]
+}

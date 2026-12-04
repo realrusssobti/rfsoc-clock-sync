@@ -1,0 +1,72 @@
+{
+  "left": {
+    "sha256": "9fa219be578807ad47e4444d9a07091eda714a598fd8b4c598788f4efa31353e",
+    "samples": 163844096,
+    "peak_component": 35,
+    "burst_edges": [
+      80424960,
+      120455168
+    ],
+    "activity_regions": [
+      [
+        79224832,
+        79294464
+      ],
+      [
+        80424960,
+        120455168
+      ]
+    ]
+  },
+  "right": {
+    "sha256": "3d4f81f8c03313652a59a8540ed0a1785e8cd9cc2a879718c3c6933fa42150ca",
+    "samples": 163844096,
+    "peak_component": 41,
+    "burst_edges": [
+      80465920,
+      120496128
+    ],
+    "activity_regions": [
+      [
+        79265792,
+        79339520
+      ],
+      [
+        80465920,
+        120496128
+      ]
+    ]
+  },
+  "sample_rate_hz": 5000000.0,
+  "channel": 1,
+  "passband_filter": {
+    "type": "129-tap Kaiser FIR",
+    "cutoff_hz": 500000,
+    "equivalent_noise_bandwidth_hz": 959806.613337298
+  },
+  "training_samples": 100000,
+  "guard_samples": 128,
+  "heldout_block_samples": 99000,
+  "corrected_reference_start": 80535088,
+  "corrected_samples": 39897000,
+  "blocks": 403,
+  "failures": [],
+  "noise_pre": [
+    0.1822449170576034,
+    0.18341347218192494
+  ],
+  "noise_post": [
+    0.18135540526257482,
+    0.18455315377064538
+  ],
+  "noise_baseline_blocks": 19,
+  "median_gain_baseline_range_db": [
+    1.775697170086199,
+    2.807806178715384
+  ],
+  "min_coherence": 0.9968167572782858,
+  "max_abs_phase_error_deg": 0.9295298997083863,
+  "median_gain_over_better_db": 2.3845376414865567,
+  "min_gain_over_better_db": 2.365560360192748,
+  "limitation": "Pilot-aided causal phase prediction; not fixed hardware phase lock. SNR uses same-epoch TX-off noise baseline."
+}

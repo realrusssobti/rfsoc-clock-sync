@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/Users/rsobti/Documents/academic/wcsng/rfsoc-clock-sync/live/te-20MHz-a1dguz/run.py", line 29, in <module>
+    if proc.poll() is not None: raise RuntimeError('controller exited')
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: controller exited

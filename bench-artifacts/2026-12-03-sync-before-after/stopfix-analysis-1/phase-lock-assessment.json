@@ -1,0 +1,12 @@
+{
+  "median_relative_cfo_hz": 3.5459610888536477,
+  "cfo_range_hz": [
+    3.4103696649656796,
+    3.6872035140659287
+  ],
+  "phase_turns_over_run": 28.25727468528361,
+  "duration_s": 7.959600000000002,
+  "initial_cfo_hz": 3.644839014059483,
+  "fixed_initial_cfo_max_unwrapped_residual_deg": 271.5069351687325,
+  "fixed_initial_cfo_final_residual_deg": -271.5069351687325
+}

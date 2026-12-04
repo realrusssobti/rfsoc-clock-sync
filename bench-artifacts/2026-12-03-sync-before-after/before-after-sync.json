@@ -1,0 +1,9 @@
+{
+  "before": "stopfix-live-burst-1",
+  "before_analysis": "stopfix-analysis-1",
+  "condition": "User reports ESP32 sync was down since 16:45; prior phase drift does not characterize functioning sync",
+  "after_requested": "sync restored without rerunning MTS",
+  "after": "after-sync-no-mts-3",
+  "after_condition": "User reports sync restored; MTS, clocks and FPGA configuration reused",
+  "after_complete": true
+}

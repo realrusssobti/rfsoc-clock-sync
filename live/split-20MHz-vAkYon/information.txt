@@ -1,0 +1,5 @@
+{
+    "HwType": "Sentinel",
+    "SerialNumber": "400133",
+    "HwCapabilities": []
+}

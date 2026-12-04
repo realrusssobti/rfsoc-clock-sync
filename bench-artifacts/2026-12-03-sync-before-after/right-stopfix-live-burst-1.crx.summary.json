@@ -1,0 +1,120 @@
+{
+  "complete": true,
+  "frames": 40001,
+  "samples": 163844096,
+  "manifest": {
+    "schema_version": 1,
+    "node_id": 2,
+    "epoch_id": 11548979103070765136,
+    "config_id": 3342524983,
+    "config_sha256": "c73ae237a9ac4c70d0328216d7b4919e025403b44007715715bd411229d5142d",
+    "sample_rate_num": 5000000,
+    "sample_rate_den": 1,
+    "channel_mask": 2,
+    "samples_per_frame": 4096,
+    "sample_format": "ci16_le",
+    "epoch_mode": "independent",
+    "distributed_coherence": "requires_pilot_calibration",
+    "clock_source": "esp32_disciplined_20mhz",
+    "sample_rate_is_nominal": true,
+    "mts": {
+      "adc": {
+        "tiles": 5,
+        "reference_tile": 2,
+        "target_latency": -1,
+        "latencies": [
+          280,
+          280
+        ],
+        "offsets": [
+          0,
+          0
+        ]
+      },
+      "dac": {
+        "tiles": 5,
+        "reference_tile": 2,
+        "target_latency": -1,
+        "latencies": [
+          112,
+          112
+        ],
+        "offsets": [
+          0,
+          0
+        ]
+      }
+    },
+    "clock_readback": {
+      "0x147": 10,
+      "0x153": 0,
+      "0x154": 4,
+      "0x182": 2,
+      "0x183": 2,
+      "0x184": 136
+    },
+    "hardware": {
+      "config": {
+        "node_id": 2,
+        "clock_source": "esp32_disciplined_20mhz",
+        "clock_module_id": "right ESP32 disciplined reference",
+        "rf_center_hz": 915000000,
+        "nco_frequency_mhz": -915.0,
+        "nyquist_zone": 1,
+        "channel_labels": [
+          "ADC_D_tile0_block0",
+          "ADC_B_tile2_block0"
+        ],
+        "analog_paths": [
+          "ADC_D unconnected",
+          "ADC_B antenna, OTA Pluto 915 MHz"
+        ],
+        "pilot_description": "common broadband calibration waveform visible at all RFSoCs",
+        "adc_target_latency": -1
+      },
+      "bitstream_sha256": "d768e653468d4df4818914c90eee89b44cc920ee438d70b52065d88969f0874d",
+      "hwh_sha256": "86bf22e16070079836593b294e95bca700b91651b7f59be814c3c461d8d3b06f",
+      "lmk_sha256": "d60d7d8654f11ff781bef6b2a88bef0ae6f3699bd3bb101802644bc6910a24c3",
+      "lmx_sha256": "bfef7587b76d28bcd7f759a23ec96b659d35c62bc93e95353117f64bd9fbcdd0",
+      "control_sha256": "dc33218fc31c637bfcaa3a68be5891dc8fe16cb229fdfd417d20a1440835aeea",
+      "dtbo_sha256": "a4f7ea229145158a88c9000b252969edb44f3e0403a0f2ac2c8dd8936cb1c4ec",
+      "adc_sample_rate_hz": 4000000000,
+      "rfdc_decimation": 40,
+      "pl_decimation": 20,
+      "filter": {
+        "type": "CIC",
+        "stages": 5,
+        "differential_delay": 1,
+        "input_rate_hz": 100000000,
+        "nominal_group_delay_input_samples": 52.5,
+        "discarded_output_samples": 8,
+        "dc_gain": 0.762939453125,
+        "first_retained_output_input_index": 179,
+        "first_retained_signal_center_input_index": 126.5,
+        "recommended_passband_hz": [
+          -500000,
+          500000
+        ],
+        "note": "Uncompensated CIC droop; not a flat 5 MHz receiver bandwidth"
+      }
+    },
+    "channel_map": [
+      {
+        "index": 1,
+        "tile": 2,
+        "block": 0,
+        "label": "ADC_B_tile2_block0",
+        "polarity_corrected": false
+      }
+    ],
+    "lock_poll_interval_s": 0.1,
+    "transport_selection": {
+      "source_channel_mask": 3,
+      "selected_channel": 1,
+      "sample_decimation": 1,
+      "config_identity": "unchanged hardware capture configuration"
+    }
+  },
+  "recording_sha256": "3d4f81f8c03313652a59a8540ed0a1785e8cd9cc2a879718c3c6933fa42150ca",
+  "duration_nominal_seconds": 32.7688192
+}

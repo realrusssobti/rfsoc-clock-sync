@@ -1,0 +1,43 @@
+{
+  "status": "passed",
+  "original_bitstream_sha256": "32b51edc9c818026ed61f1b4c847462f3b4ea74ba52300408fbb9c3b22ac86c8",
+  "pre_test_boot_ids": {
+    "left": "3d616bc2-d3cf-424e-a9f2-f73f6d5021d0",
+    "right": "ec250d7e-113a-445a-8a1e-d567bfd97cdc"
+  },
+  "required_checks": [
+    "routed setup and hold timing pass",
+    "new artifact hashes verified on both boards",
+    "normal digital capture clean END",
+    "forced stalled-host stream rejected and boards remain responsive with same boot IDs",
+    "clean capture recovery without reboot",
+    "repeat unique-burst coherent RF measurement"
+  ],
+  "setup_slack_ns": 0.064,
+  "hold_slack_ns": 0.006,
+  "unconstrained_internal_endpoints": 0,
+  "artifacts": {
+    "coherent_rx.hwh": "86bf22e16070079836593b294e95bca700b91651b7f59be814c3c461d8d3b06f",
+    "coherent_rx.xsa": "cf574cde2dcc20e1ca91b81aadd160fc1f7991598875556a39d9239484a55225",
+    "coherent_rx_timing.rpt": "71c535bee413b0ab1621f568a32716bec9f787984e1e57f0b1f629a6f2c67e00",
+    "coherent_rx.bit": "d768e653468d4df4818914c90eee89b44cc920ee438d70b52065d88969f0874d"
+  },
+  "remote_hashes_verified": [
+    "192.168.3.1",
+    "192.168.4.1"
+  ],
+  "normal_pattern_frames_per_board": 4001,
+  "stall_fault": {
+    "driver": "0x4",
+    "hardware": "0x1",
+    "sender_result": "ABORT",
+    "host_result": "truncated recordings rejected",
+    "both_boards_responsive": true,
+    "boot_ids_unchanged": true
+  },
+  "recovery_pattern_frames_per_board": 4001,
+  "recovery_pattern_all_samples_verified": true,
+  "rf_repeat": "stopfix-analysis-1/summary.json",
+  "rf_repeat_frames_per_board": 40001,
+  "tx_off_confirmed": true
+}
